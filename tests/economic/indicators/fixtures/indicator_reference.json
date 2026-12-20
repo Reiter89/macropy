@@ -1,0 +1,553 @@
+[
+  {
+    "inputs": {
+      "gdp_growth": 2.5,
+      "unemployment_rate": 3.8,
+      "cpi_inflation": 2.1,
+      "federal_funds_rate": 3.25,
+      "yield_spread": 0.5,
+      "credit_spread": 1.2,
+      "core_inflation": 2.0,
+      "ppi_inflation": 1.8,
+      "industrial_production_growth": 2.3
+    },
+    "output": {
+      "economy_identifier": "Macroeconomic Analysis",
+      "analysis_date": "2024-03-31",
+      "applicable_methods": [
+        "gdp_growth_analysis",
+        "unemployment_analysis",
+        "industrial_production_analysis",
+        "cpi_inflation_analysis",
+        "core_inflation_analysis",
+        "ppi_inflation_analysis",
+        "federal_funds_analysis",
+        "yield_curve_analysis",
+        "credit_spreads_analysis",
+        "business_cycle_analysis"
+      ],
+      "calculated_metrics": {
+        "gdp_growth_analysis": {
+          "indicator_name": "GDP Growth",
+          "value": 2.5,
+          "interpretation": "Moderate economic growth - near trend",
+          "impact_direction": "positive",
+          "confidence_level": 0.7,
+          "business_cycle_impact": "GDP growth of 2.5% indicates current economic momentum",
+          "asset_class_implications": {
+            "equities": "neutral - mixed sector impact",
+            "bonds": "neutral - balanced outlook",
+            "commodities": "neutral - stable demand",
+            "currencies": "neutral - moderate fundamentals"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "calculation_method": "annualized_growth_rate",
+            "data_frequency": "quarterly",
+            "parameters": {
+              "annualization_factor": 4,
+              "trend_periods": 8
+            }
+          }
+        },
+        "unemployment_analysis": {
+          "indicator_name": "Unemployment Rate",
+          "value": 3.8,
+          "interpretation": "Tight labor market - near full employment",
+          "impact_direction": "positive",
+          "confidence_level": 0.7,
+          "business_cycle_impact": "Unemployment at 3.8% vs natural rate 4.0%",
+          "asset_class_implications": {
+            "equities": "positive - consumer spending strength",
+            "bonds": "negative - wage inflation pressure",
+            "currencies": "positive - economic strength"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "natural_rate_assumption": 4.0,
+            "unemployment_gap": -0.20000000000000018,
+            "parameters": {
+              "natural_rate": 4.0,
+              "trend_periods": 12
+            }
+          }
+        },
+        "industrial_production_analysis": {
+          "indicator_name": "Industrial Production",
+          "value": 2.3,
+          "interpretation": "Moderate industrial growth - steady manufacturing",
+          "impact_direction": "positive",
+          "confidence_level": 0.7,
+          "business_cycle_impact": "Industrial production growth of 2.3% reflects manufacturing cycle",
+          "asset_class_implications": {
+            "equities": "neutral - mixed industrial outlook",
+            "commodities": "neutral - stable demand",
+            "currencies": "neutral - moderate activity"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "calculation_method": "annualized_growth_rate",
+            "data_frequency": "monthly",
+            "parameters": {
+              "annualization_factor": 12,
+              "trend_periods": 12
+            }
+          }
+        },
+        "cpi_inflation_analysis": {
+          "indicator_name": "CPI Inflation",
+          "value": 2.1,
+          "interpretation": "Moderate inflation - near target",
+          "impact_direction": "neutral",
+          "confidence_level": 0.7,
+          "business_cycle_impact": "Inflation at 2.1% vs target 2.0%",
+          "asset_class_implications": {
+            "equities": "neutral - balanced inflation environment",
+            "bonds": "neutral - stable real returns",
+            "commodities": "neutral - moderate price pressures"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "target_inflation": 2.0,
+            "inflation_gap": 0.10000000000000009,
+            "parameters": {
+              "target_inflation": 2.0,
+              "annualization_factor": 12,
+              "trend_periods": 12
+            }
+          }
+        },
+        "core_inflation_analysis": {
+          "indicator_name": "Core Inflation",
+          "value": 2.0,
+          "interpretation": "Stable inflation - near target",
+          "impact_direction": "positive",
+          "confidence_level": 0.8,
+          "business_cycle_impact": "Core inflation at 2.0% indicates underlying price pressure",
+          "asset_class_implications": {
+            "bonds": "neutral - stable policy expectations",
+            "equities": "positive - goldilocks inflation",
+            "currencies": "neutral - balanced policy stance"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "target_inflation": 2.0,
+            "core_inflation_gap": 0.0,
+            "parameters": {
+              "target_inflation": 2.0,
+              "annualization_factor": 12,
+              "trend_periods": 12
+            }
+          }
+        },
+        "ppi_inflation_analysis": {
+          "indicator_name": "PPI Inflation",
+          "value": 1.8,
+          "interpretation": "Mild producer price growth - limited CPI pressure",
+          "impact_direction": "neutral",
+          "confidence_level": 0.6,
+          "business_cycle_impact": "PPI inflation at 1.8% signals future consumer price trends",
+          "asset_class_implications": {
+            "equities": "neutral - stable cost environment",
+            "bonds": "neutral - balanced inflation outlook",
+            "commodities": "neutral - moderate price pressures"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "leading_indicator_significance": "Leads CPI by 1-3 months typically",
+            "parameters": {
+              "annualization_factor": 12,
+              "trend_periods": 12
+            }
+          }
+        },
+        "federal_funds_analysis": {
+          "indicator_name": "Federal Funds Rate",
+          "value": {
+            "fed_funds_rate": 3.25,
+            "real_fed_funds_rate": 1.25,
+            "policy_stance": "restrictive",
+            "neutral_rate_gap": 0.75
+          },
+          "interpretation": "Restrictive monetary policy - tightening conditions",
+          "impact_direction": "negative",
+          "confidence_level": 0.8,
+          "business_cycle_impact": "Fed funds at 3.25% - restrictive policy stance",
+          "asset_class_implications": {
+            "equities": "negative - higher discount rates, growth headwinds",
+            "bonds": "negative - duration risk",
+            "currencies": "positive - higher relative yield",
+            "commodities": "negative - higher opportunity cost"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "neutral_rate_assumption": 2.5,
+            "real_rate": 1.25,
+            "policy_stance": "restrictive",
+            "parameters": {
+              "neutral_rate": 2.5,
+              "inflation_target": 2.0
+            }
+          }
+        },
+        "yield_curve_analysis": {
+          "indicator_name": "Yield Curve",
+          "value": {
+            "yield_spread": 0.5,
+            "curve_shape": "normal",
+            "recession_signal": false
+          },
+          "interpretation": "Normal yield curve - stable expectations",
+          "impact_direction": "neutral",
+          "confidence_level": 0.6,
+          "business_cycle_impact": "Yield spread 0.50% - curve normal",
+          "asset_class_implications": {
+            "equities": "neutral - balanced curve environment",
+            "bonds": "neutral - stable curve shape",
+            "financials": "neutral - moderate margin environment"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "curve_maturities": "2Y-10Y",
+            "inversion_threshold": -0.25,
+            "recession_indicator": false,
+            "parameters": {
+              "short_maturity": "2Y",
+              "long_maturity": "10Y",
+              "inversion_threshold": -0.25
+            }
+          }
+        },
+        "credit_spreads_analysis": {
+          "indicator_name": "Credit Spreads",
+          "value": {
+            "credit": {
+              "spread": 1.2,
+              "vs_normal": 1.2,
+              "stressed": false
+            }
+          },
+          "interpretation": "Normal credit spreads - balanced risk conditions",
+          "impact_direction": "neutral",
+          "confidence_level": 0.6,
+          "business_cycle_impact": "Credit spreads reflect current financial conditions and risk appetite",
+          "asset_class_implications": {
+            "equities": "neutral - balanced credit conditions",
+            "bonds": "neutral - normal spread environment",
+            "credit": "neutral - fair value spreads"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "stress_detected": false,
+            "normal_spreads": {
+              "IG": 1.0,
+              "HY": 4.0
+            },
+            "parameters": {
+              "normal_ig_spread": 1.0,
+              "normal_hy_spread": 4.0,
+              "stress_multiplier": 2.0
+            }
+          }
+        },
+        "business_cycle_analysis": {
+          "indicator_name": "Business Cycle Analysis",
+          "value": {
+            "current_phase": "expansion",
+            "phase_confidence": 0.8,
+            "recession_probability": 0.13333333333333333,
+            "turning_point_risk": 0.3,
+            "leading_signal": "neutral"
+          },
+          "interpretation": "Current phase: Expansion (confidence: 80.0%). Leading indicators: neutral. Recession probability: 13.3%.",
+          "impact_direction": "positive",
+          "confidence_level": 0.8,
+          "business_cycle_impact": "Currently in expansion phase",
+          "asset_class_implications": {
+            "equities": "neutral - monitor for peak signals",
+            "bonds": "neutral - balanced positioning",
+            "commodities": "neutral - mixed demand signals",
+            "cash": "neutral - maintain flexibility",
+            "risk_management": "normal - low recession risk"
+          },
+          "data_source": null,
+          "metadata": {
+            "next_phase_probabilities": {
+              "expansion": 0.7,
+              "peak": 0.2,
+              "contraction": 0.1
+            },
+            "analysis_framework": "multi_indicator_business_cycle_model"
+          }
+        }
+      },
+      "failed_calculations": {},
+      "execution_log": [
+        "? gdp_growth_analysis: Successfully calculated",
+        "? unemployment_analysis: Successfully calculated",
+        "? industrial_production_analysis: Successfully calculated",
+        "? cpi_inflation_analysis: Successfully calculated",
+        "? core_inflation_analysis: Successfully calculated",
+        "? ppi_inflation_analysis: Successfully calculated",
+        "? federal_funds_analysis: Successfully calculated",
+        "? yield_curve_analysis: Successfully calculated",
+        "? credit_spreads_analysis: Successfully calculated",
+        "? business_cycle_analysis: Successfully calculated"
+      ],
+      "economic_outlook": {
+        "overall_outlook": "POSITIVE",
+        "confidence_level": 0.6999999999999998,
+        "positive_signals": 5,
+        "negative_signals": 1,
+        "neutral_signals": 4,
+        "business_cycle_info": {
+          "current_phase": "expansion",
+          "phase_confidence": 0.8,
+          "recession_probability": 0.13333333333333333,
+          "turning_point_risk": 0.3,
+          "leading_signal": "neutral"
+        },
+        "key_risks": [
+          "federal_funds_analysis: Restrictive monetary policy - tightening conditions"
+        ],
+        "key_opportunities": [
+          "core_inflation_analysis: Stable inflation - near target",
+          "business_cycle_analysis: Current phase: Expansion (confidence: 80.0%). Leading indicators: neutral. Recession probability: 13.3%."
+        ]
+      },
+      "summary_statistics": {
+        "successful_calculations": 10,
+        "failed_calculations": 0,
+        "data_fields_available": 9,
+        "business_cycle_analyzed": true
+      }
+    }
+  },
+  {
+    "inputs": {
+      "gdp_growth": -2.0,
+      "unemployment_rate": 8.5,
+      "cpi_inflation": 6.0,
+      "federal_funds_rate": 5.25,
+      "yield_spread": -1.0
+    },
+    "output": {
+      "economy_identifier": "Macroeconomic Analysis",
+      "analysis_date": "2024-03-31",
+      "applicable_methods": [
+        "gdp_growth_analysis",
+        "unemployment_analysis",
+        "cpi_inflation_analysis",
+        "federal_funds_analysis",
+        "yield_curve_analysis",
+        "credit_spreads_analysis",
+        "business_cycle_analysis"
+      ],
+      "calculated_metrics": {
+        "gdp_growth_analysis": {
+          "indicator_name": "GDP Growth",
+          "value": -2.0,
+          "interpretation": "Economic contraction - negative growth",
+          "impact_direction": "negative",
+          "confidence_level": 0.8,
+          "business_cycle_impact": "GDP growth of -2.0% indicates current economic momentum",
+          "asset_class_implications": {
+            "equities": "negative - earnings pressure",
+            "bonds": "positive - flight to quality",
+            "commodities": "negative - weak demand",
+            "currencies": "negative - economic weakness"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "calculation_method": "annualized_growth_rate",
+            "data_frequency": "quarterly",
+            "parameters": {
+              "annualization_factor": 4,
+              "trend_periods": 8
+            }
+          }
+        },
+        "unemployment_analysis": {
+          "indicator_name": "Unemployment Rate",
+          "value": 8.5,
+          "interpretation": "High unemployment - significant labor market distress",
+          "impact_direction": "negative",
+          "confidence_level": 0.9,
+          "business_cycle_impact": "Unemployment at 8.5% vs natural rate 4.0%",
+          "asset_class_implications": {
+            "equities": "negative - weak consumer demand",
+            "bonds": "positive - disinflationary pressure",
+            "currencies": "negative - economic weakness"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "natural_rate_assumption": 4.0,
+            "unemployment_gap": 4.5,
+            "parameters": {
+              "natural_rate": 4.0,
+              "trend_periods": 12
+            }
+          }
+        },
+        "cpi_inflation_analysis": {
+          "indicator_name": "CPI Inflation",
+          "value": 6.0,
+          "interpretation": "High inflation - significantly above target",
+          "impact_direction": "negative",
+          "confidence_level": 0.9,
+          "business_cycle_impact": "Inflation at 6.0% vs target 2.0%",
+          "asset_class_implications": {
+            "equities": "negative - margin pressure, higher discount rates",
+            "bonds": "negative - real return erosion",
+            "commodities": "positive - inflation hedge",
+            "real_estate": "positive - tangible asset hedge"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "target_inflation": 2.0,
+            "inflation_gap": 4.0,
+            "parameters": {
+              "target_inflation": 2.0,
+              "annualization_factor": 12,
+              "trend_periods": 12
+            }
+          }
+        },
+        "federal_funds_analysis": {
+          "indicator_name": "Federal Funds Rate",
+          "value": {
+            "fed_funds_rate": 5.25,
+            "real_fed_funds_rate": 3.25,
+            "policy_stance": "restrictive",
+            "neutral_rate_gap": 2.75
+          },
+          "interpretation": "Restrictive monetary policy - tightening conditions",
+          "impact_direction": "negative",
+          "confidence_level": 0.8,
+          "business_cycle_impact": "Fed funds at 5.25% - restrictive policy stance",
+          "asset_class_implications": {
+            "equities": "negative - higher discount rates, growth headwinds",
+            "bonds": "negative - duration risk",
+            "currencies": "positive - higher relative yield",
+            "commodities": "negative - higher opportunity cost"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "neutral_rate_assumption": 2.5,
+            "real_rate": 3.25,
+            "policy_stance": "restrictive",
+            "parameters": {
+              "neutral_rate": 2.5,
+              "inflation_target": 2.0
+            }
+          }
+        },
+        "yield_curve_analysis": {
+          "indicator_name": "Yield Curve",
+          "value": {
+            "yield_spread": -1.0,
+            "curve_shape": "inverted",
+            "recession_signal": true
+          },
+          "interpretation": "Inverted yield curve - recession risk elevated",
+          "impact_direction": "negative",
+          "confidence_level": 0.9,
+          "business_cycle_impact": "Yield spread -1.00% - curve inverted",
+          "asset_class_implications": {
+            "equities": "negative - recession risk, especially financials",
+            "bonds": "mixed - flight to quality vs duration risk",
+            "financials": "negative - net interest margin compression",
+            "currencies": "negative - economic weakness signal"
+          },
+          "data_source": "user_provided",
+          "metadata": {
+            "curve_maturities": "2Y-10Y",
+            "inversion_threshold": -0.25,
+            "recession_indicator": true,
+            "parameters": {
+              "short_maturity": "2Y",
+              "long_maturity": "10Y",
+              "inversion_threshold": -0.25
+            }
+          }
+        },
+        "credit_spreads_analysis": {
+          "indicator_name": "credit_spreads",
+          "value": null,
+          "interpretation": "Calculation error: Invalid data for Credit Spreads calculation",
+          "impact_direction": "neutral",
+          "confidence_level": 0.0,
+          "metadata": {
+            "error": "Invalid data for Credit Spreads calculation"
+          }
+        },
+        "business_cycle_analysis": {
+          "indicator_name": "Business Cycle Analysis",
+          "value": {
+            "current_phase": "trough",
+            "phase_confidence": 0.8,
+            "recession_probability": 0.7999999999999999,
+            "turning_point_risk": 0.7,
+            "leading_signal": "negative"
+          },
+          "interpretation": "Current phase: Trough (confidence: 80.0%). Leading indicators: negative. Recession probability: 80.0%.",
+          "impact_direction": "negative",
+          "confidence_level": 0.8,
+          "business_cycle_impact": "Currently in trough phase",
+          "asset_class_implications": {
+            "equities": "neutral - wait for clearer signals",
+            "bonds": "overweight - continue defensive stance",
+            "cash": "overweight - maintain liquidity",
+            "risk_management": "defensive - high recession risk"
+          },
+          "data_source": null,
+          "metadata": {
+            "next_phase_probabilities": {
+              "trough": 0.4878048780487805,
+              "recovery": 0.5121951219512194
+            },
+            "analysis_framework": "multi_indicator_business_cycle_model"
+          }
+        }
+      },
+      "failed_calculations": {},
+      "execution_log": [
+        "? gdp_growth_analysis: Successfully calculated",
+        "? unemployment_analysis: Successfully calculated",
+        "? cpi_inflation_analysis: Successfully calculated",
+        "? federal_funds_analysis: Successfully calculated",
+        "? yield_curve_analysis: Successfully calculated",
+        "? credit_spreads_analysis: Successfully calculated",
+        "? business_cycle_analysis: Successfully calculated"
+      ],
+      "economic_outlook": {
+        "overall_outlook": "NEGATIVE",
+        "confidence_level": 0.7285714285714286,
+        "positive_signals": 0,
+        "negative_signals": 6,
+        "neutral_signals": 1,
+        "business_cycle_info": {
+          "current_phase": "trough",
+          "phase_confidence": 0.8,
+          "recession_probability": 0.7999999999999999,
+          "turning_point_risk": 0.7,
+          "leading_signal": "negative"
+        },
+        "key_risks": [
+          "gdp_growth_analysis: Economic contraction - negative growth",
+          "unemployment_analysis: High unemployment - significant labor market distress",
+          "cpi_inflation_analysis: High inflation - significantly above target",
+          "federal_funds_analysis: Restrictive monetary policy - tightening conditions",
+          "yield_curve_analysis: Inverted yield curve - recession risk elevated"
+        ],
+        "key_opportunities": []
+      },
+      "summary_statistics": {
+        "successful_calculations": 7,
+        "failed_calculations": 0,
+        "data_fields_available": 5,
+        "business_cycle_analyzed": true
+      }
+    }
+  }
+]
