@@ -6,7 +6,9 @@ Use Python 3.12 and a dedicated pip/venv environment:
 
 ```powershell
 py -3.12 -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev,notebooks]"
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python -m ipykernel install --user --name macropy
 .venv/Scripts/python -m pytest
 ```
 

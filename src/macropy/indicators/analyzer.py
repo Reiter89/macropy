@@ -314,7 +314,7 @@ class MacroeconomicAnalyzer:
     def _format_macroeconomic_result(
         self, result: MacroeconomicResult
     ) -> Dict[str, Any]:
-        """Format macroeconomic result for consistency with valuator framework."""
+        """Format macroeconomic results consistently with the analyzer API."""
         return {
             "indicator_name": result.indicator_name,
             "value": result.value,

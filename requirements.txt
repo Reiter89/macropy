@@ -1,0 +1,2 @@
+# Install MacroPy and its notebook workflow dependencies from this repository.
+-e .[notebooks]

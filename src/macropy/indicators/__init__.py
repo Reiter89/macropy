@@ -44,13 +44,13 @@ Example Usage:
         'yield_curve_data': yield_curve_df
     }
 
-    valuator = MacroeconomicAnalyzer(macro_data)
+    analyzer = MacroeconomicAnalyzer(macro_data)
 
     # Get comprehensive macroeconomic analysis
-    results = valuator.process_all(macro_data)
+    results = analyzer.process_all(macro_data)
 
     # Get business cycle assessment
-    cycle_phase = valuator.analyze('business_cycle_analysis')
+    cycle_phase = analyzer.analyze('business_cycle_analysis')
     ```
 """
 
