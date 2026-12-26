@@ -23,6 +23,7 @@ from macropy.data.contracts import (
     QuarterlyDataRequest,
     SourceStatus,
 )
+from macropy.data.cache import LocalCache
 from macropy.data.fetcher_bis import BisFetcher
 from macropy.data.fetcher_imf_quarterly import ImfQuarterlyFetcher
 from macropy.data.fetcher_oecd import OecdFetcher
@@ -69,11 +70,13 @@ class QuarterlyFetcher:
         skip_bis: bool = False,
         skip_oecd: bool = False,
         auto_run: bool = True,
+        cache: LocalCache | None = None,
     ) -> None:
         self._request = QuarterlyDataRequest.from_value(config)
         self._config = {**DEFAULT_QUARTERLY_CONFIG, **self._request.to_config()}
         self._skip_bis = skip_bis
         self._skip_oecd = skip_oecd
+        self._cache = cache or LocalCache()
         self._source_configs = dict(_QUARTERLY_SOURCES)
         self._imf_fetcher = ImfQuarterlyFetcher(timeout=timeout)
         self._bis_fetcher = BisFetcher(timeout=timeout, retry=retry)
@@ -98,15 +101,21 @@ class QuarterlyFetcher:
         start = self._config.get("start")
         end = self._config.get("end")
 
-        self._imf_panel = self._imf_fetcher.fetch(
-            concepts, areas, start_period=start, end_period=end, frequency="Q"
+        self._imf_panel = self._fetch_source_panel(
+            self._imf_fetcher,
+            concepts,
+            areas,
+            start_period=start,
+            end_period=end,
+            frequency="Q",
         )
         if self._skip_bis:
             self._bis_panel = pd.DataFrame(
                 columns=["REF_AREA", "TIME_PERIOD", *_BIS_CONCEPTS]
             )
         else:
-            self._bis_panel = self._bis_fetcher.fetch(
+            self._bis_panel = self._fetch_source_panel(
+                self._bis_fetcher,
                 _BIS_CONCEPTS,
                 areas,
                 start_period=str(start)[:4] if start else None,
@@ -119,7 +128,8 @@ class QuarterlyFetcher:
                 columns=["REF_AREA", "TIME_PERIOD", *_OECD_CONCEPTS]
             )
         else:
-            self._oecd_panel = self._oecd_fetcher.fetch(
+            self._oecd_panel = self._fetch_source_panel(
+                self._oecd_fetcher,
                 _OECD_CONCEPTS,
                 areas,
                 start_period=start,
@@ -193,6 +203,41 @@ class QuarterlyFetcher:
         if unknown:
             raise ValueError(f"Unknown quarterly IMF concepts: {unknown}")
         return concepts
+
+    def _fetch_source_panel(
+        self,
+        fetcher: Any,
+        concepts: list[str],
+        areas: list[str],
+        *,
+        start_period: str | None,
+        end_period: str | None,
+        frequency: str,
+    ) -> pd.DataFrame:
+        """Use the configured persistent source cache when requested."""
+        use_cache = bool(self._config.get("use_source_cache", False))
+        cache_args = {
+            "source_name": fetcher.source_name,
+            "ref_areas": areas,
+            "concepts": concepts,
+            "start_period": start_period,
+            "end_period": end_period,
+            "frequency": "Q",
+        }
+        refresh_cache = bool(self._config.get("refresh_source_cache", False))
+        if use_cache and not refresh_cache and self._cache.exists_source(**cache_args):
+            logger.info("QuarterlyFetcher: loaded %s from cache.", fetcher.source_name)
+            return self._cache.load_source(**cache_args)
+        panel = fetcher.fetch(
+            concepts,
+            areas,
+            start_period=start_period,
+            end_period=end_period,
+            frequency=frequency,
+        )
+        if use_cache and not panel.empty:
+            self._cache.save_source(panel, **cache_args)
+        return panel
 
     @property
     def panel(self) -> pd.DataFrame:

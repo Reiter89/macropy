@@ -1,7 +1,7 @@
 """BIS fetcher configuration.
 
-Documents the BIS SDMX 1.0 endpoints used by all BIS-based fetchers in
-``macropy.data``.  Constants here are referenced by the fetcher
+Documents the BIS dataflow identifiers and series dimensions used by the
+fetchers in ``macropy.data``. Constants here are referenced by the fetcher
 implementations; keep them in sync if the BIS API changes.
 
 Fetchers
@@ -68,10 +68,10 @@ from macropy.config.source_metadata import EconomicSourceConfig
 # Shared base URL
 # ---------------------------------------------------------------------------
 
-BIS_BASE_URL: str = "https://stats.bis.org/api/v1/data"
+BIS_BASE_URL: str = "https://stats.bis.org/api/v2"
 
-# Maximum number of ISO-2 area codes per request.  BIS SDMX 3.0 returns
-# HTTP 406 when too many codes are concatenated in the key dimension.
+# Maximum number of ISO-2 area codes per request. BIS can return HTTP 406
+# when too many codes are concatenated in the key dimension.
 # 10 is safely within limits; increase only if BIS lifts the restriction.
 BIS_BATCH_SIZE: int = 10
 

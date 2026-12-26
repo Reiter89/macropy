@@ -125,6 +125,7 @@ class AnnualFetcher:
         skip_bis: bool = False,
         skip_oecd: bool = False,
         auto_run: bool = True,
+        cache: Optional[LocalCache] = None,
     ) -> None:
         self._request = AnnualDataRequest.from_value(config)
         self._config = {**DEFAULT_MASTER_CONFIG, **self._request.to_config()}
@@ -132,6 +133,7 @@ class AnnualFetcher:
         self._retry = retry
         self._skip_bis = skip_bis
         self._skip_oecd = skip_oecd
+        self._cache = cache or LocalCache()
         self._use_source_cache = bool(
             self._config.get(
                 "use_source_cache", self._config.get("source_cache", False)
@@ -160,7 +162,9 @@ class AnnualFetcher:
         # Lazy import to avoid circular dependency (dataset ? builder ? ...)
         from macropy.data.dataset_annual import AnnualDataset
 
-        self._ds = AnnualDataset(self._config, fetcher=self._imf_fetcher)
+        self._ds = AnnualDataset(
+            self._config, fetcher=self._imf_fetcher, cache=self._cache
+        )
         self._store = self._ds.store  # PanelStore
 
         # Collect all areas present in the IMF panel as the BIS fetch scope
@@ -406,6 +410,7 @@ class AnnualFetcher:
         end_period: Optional[str],
     ) -> pd.DataFrame:
         """Fetch one datasource panel, optionally using the source cache."""
+        refresh_cache = bool(self._config.get("refresh_source_cache", False))
         if not self._use_source_cache:
             return fetcher.fetch(
                 concepts=concepts,
@@ -414,7 +419,7 @@ class AnnualFetcher:
                 end_period=end_period,
             )
 
-        cache = LocalCache()
+        cache = self._cache
         cache_args = {
             "source_name": fetcher.source_name,
             "ref_areas": ref_areas,
@@ -422,7 +427,7 @@ class AnnualFetcher:
             "start_period": start_period,
             "end_period": end_period,
         }
-        if cache.exists_source(**cache_args):
+        if not refresh_cache and cache.exists_source(**cache_args):
             logger.info(
                 "AnnualFetcher: loaded %s source panel from cache.", fetcher.source_name
             )
@@ -434,7 +439,8 @@ class AnnualFetcher:
             start_period=start_period,
             end_period=end_period,
         )
-        cache.save_source(panel, **cache_args)
+        if not panel.empty:
+            cache.save_source(panel, **cache_args)
         return panel
 
     # ------------------------------------------------------------------

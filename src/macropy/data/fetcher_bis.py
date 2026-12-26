@@ -1,6 +1,6 @@
 """BIS fetchers — central bank policy rates, credit, and financial conditions.
 
-Contains five fetcher classes backed by the BIS SDMX 1.0 REST API:
+Contains five fetcher classes backed by the BIS SDMX REST API v2:
 
 - :class:`BisPolicyRateFetcher`       — central bank policy rates (WS_CBPOL)
 - :class:`BisCreditFetcher`        — credit-to-GDP ratio and Basel III gap (WS_CREDIT_GAP)
@@ -10,16 +10,16 @@ Contains five fetcher classes backed by the BIS SDMX 1.0 REST API:
 
 Data source
 -----------
-BIS SDMX 1.0 REST API (no API key needed)::
+BIS SDMX REST API v2 (no API key needed)::
 
-    https://stats.bis.org/api/v1/data/{flow}/{key}
+    https://stats.bis.org/api/v2/data/dataflow/{agency}/{resource}/{version}/{key}
 
-Requires ``Accept: application/vnd.sdmx.data+json`` header.
+Requires ``Accept: application/vnd.sdmx.data+json;version=2.1.0``.
 
 Notes
 -----
-* The BIS v1 API response uses ``"structure"`` (singular dict) under
-  ``data``, not ``"structures"`` (list) as in SDMX v2/v3.
+* BIS v2 returns SDMX 2.1 JSON. The response parser accepts either a singular
+  ``structure`` object or a ``structures`` list.
 * The BIS WS_SPP dataset (previously 10Y-3M sovereign yield spreads) was
   restructured in 2025 to cover residential property prices.  WS_CBPOL is
   used instead for the monetary-cycle indicator.
@@ -81,6 +81,31 @@ __all__ = [
 logger = setup_logger(__name__)
 
 
+def _data_query_url(flow: str, key: str) -> str:
+    """Build a BIS v2 dataflow query URL from a BIS flow identifier."""
+    try:
+        agency, resource, version = flow.split(",", maxsplit=2)
+    except ValueError as error:
+        raise ValueError(f"Invalid BIS flow identifier: {flow!r}") from error
+    return f"{BIS_BASE_URL}/data/dataflow/{agency}/{resource}/{version}/{key}"
+
+
+def _time_period_params(
+    start_period: Optional[str],
+    end_period: Optional[str],
+    *,
+    start_suffix: str,
+    end_suffix: str,
+) -> dict[str, str]:
+    """Build standard SDMX REST component filters for TIME_PERIOD."""
+    bounds = []
+    if start_period:
+        bounds.append(f"ge:{start_period}{start_suffix}")
+    if end_period:
+        bounds.append(f"le:{end_period}{end_suffix}")
+    return {"c[TIME_PERIOD]": "+".join(bounds)} if bounds else {}
+
+
 # ============================================================================
 # Shared HTTP mixin
 # ============================================================================
@@ -90,7 +115,7 @@ class _BisHttpMixin:
     """Single ``_get_with_retry`` for all BIS fetcher classes.
 
     Concrete classes must set ``self._timeout`` and ``self._retry`` in
-    ``__init__``.  The BIS SDMX v1 API requires an explicit Accept header;
+    ``__init__``. The BIS SDMX v2 API requires an explicit Accept header;
     ``Accept: */*`` (the default) returns HTTP 406.
     """
 
@@ -98,7 +123,7 @@ class _BisHttpMixin:
         """GET with exponential back-off.  Returns ``requests.Response`` or ``None``."""
         import requests
 
-        _headers = {"Accept": "application/vnd.sdmx.data+json"}
+        _headers = {"Accept": "application/vnd.sdmx.data+json;version=2.1.0"}
         name = type(self).__name__
         for attempt in range(self._retry + 1):
             try:
@@ -240,7 +265,7 @@ _EURO_AREA_MEMBERS: set = set(POLICY_RATE_EURO_AREA_MEMBERS)
 
 
 class BisPolicyRateFetcher(_BisHttpMixin, BaseFetcher):
-    """Fetch central bank policy rates from BIS WS_CBPOL (SDMX 1.0).
+    """Fetch central bank policy rates from BIS WS_CBPOL flow version 1.0.
 
     Parameters
     ----------
@@ -331,12 +356,13 @@ class BisPolicyRateFetcher(_BisHttpMixin, BaseFetcher):
             batch = fetch_areas[i : i + BIS_BATCH_SIZE]
             area_key = "+".join(batch)
             key = f"M.{area_key}"
-            url = f"{BIS_BASE_URL}/{POLICY_RATE_FLOW}/{key}"
-            params: dict = {}
-            if start_period:
-                params["startPeriod"] = f"{start_period}-01"
-            if end_period:
-                params["endPeriod"] = f"{end_period}-12"
+            url = _data_query_url(POLICY_RATE_FLOW, key)
+            params = _time_period_params(
+                start_period,
+                end_period,
+                start_suffix="-01",
+                end_suffix="-12",
+            )
 
             logger.debug(
                 "BIS WS_CBPOL batch %d/%d: %s",
@@ -533,12 +559,13 @@ class BisCreditFetcher(_BisHttpMixin, BaseFetcher):
             batch = iso2_areas[i : i + BIS_BATCH_SIZE]
             area_key = "+".join(batch)
             key = key_template.format(areas=area_key)
-            url = f"{BIS_BASE_URL}/{CREDIT_FLOW}/{key}"
-            params: dict = {}
-            if start_period:
-                params["startPeriod"] = f"{start_period}-Q1"
-            if end_period:
-                params["endPeriod"] = f"{end_period}-Q4"
+            url = _data_query_url(CREDIT_FLOW, key)
+            params = _time_period_params(
+                start_period,
+                end_period,
+                start_suffix="-Q1",
+                end_suffix="-Q4",
+            )
 
             logger.debug(
                 "BIS credit batch %d/%d: %s",
@@ -577,7 +604,7 @@ def _parse_bis_sdmx_to_periods(
     area_dim_ids: tuple = ("BORROWERS_CTY", "REF_AREA"),
     log_label: str = "BIS",
 ) -> Dict[str, Dict[str, float]]:
-    """Parse a BIS SDMX-JSON v1 response into a (iso2 -> {period_str: value}) dict.
+    """Parse a BIS SDMX-JSON response into a (iso2 -> {period_str: value}) dict.
 
     Works for both quarterly (e.g. "2024-Q4") and monthly (e.g. "2024-01")
     time values.  The country dimension is located by searching for any of
@@ -587,7 +614,7 @@ def _parse_bis_sdmx_to_periods(
     Parameters
     ----------
     payload:
-        Parsed JSON response body from the BIS SDMX v1 API.
+        Parsed JSON response body from the BIS SDMX API.
     area_dim_ids:
         Dimension IDs to search for to locate the country dimension.
         BIS uses ``BORROWERS_CTY`` (DSR, credit) or ``REF_AREA`` (SPP, EER).
@@ -865,12 +892,13 @@ class BisDebtServiceFetcher(_BisHttpMixin, BaseFetcher):
                 DSR_KEY_TEMPLATE.format(areas="+".join(batch)).rsplit(".", 1)[0]
                 + f".{borrower}"
             )
-            url = f"{BIS_BASE_URL}/{DSR_FLOW}/{key}"
-            params: dict = {}
-            if start_period:
-                params["startPeriod"] = f"{start_period}-Q1"
-            if end_period:
-                params["endPeriod"] = f"{end_period}-Q4"
+            url = _data_query_url(DSR_FLOW, key)
+            params = _time_period_params(
+                start_period,
+                end_period,
+                start_suffix="-Q1",
+                end_suffix="-Q4",
+            )
 
             logger.debug(
                 "BIS DSR batch %d/%d: %s",
@@ -978,12 +1006,13 @@ class BisPropertyPriceFetcher(_BisHttpMixin, BaseFetcher):
             key = SPP_KEY_TEMPLATE.format(areas="+".join(batch)).replace(
                 ".R.628", f".{value_type}.628"
             )
-            url = f"{BIS_BASE_URL}/{SPP_FLOW}/{key}"
-            params: dict = {}
-            if start_period:
-                params["startPeriod"] = f"{start_period}-Q1"
-            if end_period:
-                params["endPeriod"] = f"{end_period}-Q4"
+            url = _data_query_url(SPP_FLOW, key)
+            params = _time_period_params(
+                start_period,
+                end_period,
+                start_suffix="-Q1",
+                end_suffix="-Q4",
+            )
 
             logger.debug(
                 "BIS SPP batch %d/%d: %s",
@@ -1091,12 +1120,13 @@ class BisEerFetcher(_BisHttpMixin, BaseFetcher):
             key = EER_KEY_TEMPLATE.replace(".R.", f".{eer_type}.").format(
                 areas="+".join(batch)
             )
-            url = f"{BIS_BASE_URL}/{EER_FLOW}/{key}"
-            params: dict = {}
-            if start_period:
-                params["startPeriod"] = f"{start_period}-01"
-            if end_period:
-                params["endPeriod"] = f"{end_period}-12"
+            url = _data_query_url(EER_FLOW, key)
+            params = _time_period_params(
+                start_period,
+                end_period,
+                start_suffix="-01",
+                end_suffix="-12",
+            )
 
             logger.debug(
                 "BIS EER batch %d/%d: %s",

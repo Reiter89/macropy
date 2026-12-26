@@ -89,6 +89,7 @@ class AnnualDataset:
         self,
         config: Dict[str, Any],
         fetcher: Optional[ImfAnnualFetcher] = None,
+        cache: Optional[LocalCache] = None,
     ) -> None:
         self._config = dict(config)
         self._fetcher = fetcher or ImfAnnualFetcher()
@@ -114,6 +115,7 @@ class AnnualDataset:
         use_source_cache = bool(
             config.get("use_source_cache", config.get("source_cache", False))
         )
+        refresh_source_cache = bool(config.get("refresh_source_cache", False))
 
         logger.info(
             "AnnualDataset: fetching %d indicators for %d countries (%s–%s).",
@@ -123,8 +125,8 @@ class AnnualDataset:
             end or "latest",
         )
 
-        cache = LocalCache()
-        if use_source_cache and cache.exists_source(
+        cache = cache or LocalCache()
+        if use_source_cache and not refresh_source_cache and cache.exists_source(
             source_name=self._fetcher.source_name,
             ref_areas=self._countries,
             concepts=self._indicators,

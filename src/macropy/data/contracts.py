@@ -48,6 +48,7 @@ class AnnualDataRequest:
     end: str | None = None
     use_source_cache: bool = False
     cache_name: str | None = None
+    refresh_source_cache: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "groups", _normalise_groups(self.groups))
@@ -80,6 +81,7 @@ class AnnualDataRequest:
             "start": str(self.start),
             "end": self.end,
             "use_source_cache": self.use_source_cache,
+            "refresh_source_cache": self.refresh_source_cache,
             "cache_name": self.cache_name,
         }
 
@@ -94,6 +96,8 @@ class QuarterlyDataRequest:
     end: str | None = None
     max_staleness_quarters: int = 2
     stale_policy: str = "warn"
+    use_source_cache: bool = False
+    refresh_source_cache: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "groups", _normalise_groups(self.groups))
@@ -132,6 +136,8 @@ class QuarterlyDataRequest:
             "indicators": self.indicators,
             "start": str(self.start),
             "end": self.end,
+            "use_source_cache": self.use_source_cache,
+            "refresh_source_cache": self.refresh_source_cache,
             "max_staleness_quarters": self.max_staleness_quarters,
             "stale_policy": self.stale_policy,
         }

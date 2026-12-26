@@ -112,7 +112,10 @@ class DerivedIndicators:
         for concept in cols:
             col = f"{concept}{suffix}"
             self._panel[col] = (
-                self._panel.groupby(level=0)[concept].pct_change().mul(100).round(4)
+                self._panel.groupby(level=0)[concept]
+                .pct_change(fill_method=None)
+                .mul(100)
+                .round(4)
             )
             logger.debug("add_yoy: added '%s'.", col)
         return self

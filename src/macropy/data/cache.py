@@ -21,8 +21,6 @@ Example
 
 from __future__ import annotations
 
-import hashlib
-import re
 from datetime import datetime
 from logging import getLogger as setup_logger
 from pathlib import Path
@@ -30,6 +28,7 @@ from typing import Optional, Sequence
 
 import pandas as pd
 
+from macropy.data.cache_keys import source_cache_key
 from macropy.paths import DATA_DIR
 
 __all__ = ["LocalCache"]
@@ -92,6 +91,7 @@ class LocalCache:
         start_period: str | None = None,
         end_period: str | None = None,
         overwrite: bool = True,
+        frequency: str | None = None,
     ) -> Path:
         """Save a normalized datasource panel under a deterministic cache key."""
         return self.save(
@@ -102,6 +102,7 @@ class LocalCache:
                 concepts=concepts,
                 start_period=start_period,
                 end_period=end_period,
+                frequency=frequency,
             ),
             overwrite=overwrite,
         )
@@ -113,6 +114,7 @@ class LocalCache:
         concepts: Sequence[str],
         start_period: str | None = None,
         end_period: str | None = None,
+        frequency: str | None = None,
     ) -> pd.DataFrame:
         """Load a cached datasource panel."""
         return self.load(
@@ -122,6 +124,7 @@ class LocalCache:
                 concepts=concepts,
                 start_period=start_period,
                 end_period=end_period,
+                frequency=frequency,
             )
         )
 
@@ -132,6 +135,7 @@ class LocalCache:
         concepts: Sequence[str],
         start_period: str | None = None,
         end_period: str | None = None,
+        frequency: str | None = None,
     ) -> bool:
         """Return whether a datasource panel cache exists."""
         return self.exists(
@@ -141,6 +145,7 @@ class LocalCache:
                 concepts=concepts,
                 start_period=start_period,
                 end_period=end_period,
+                frequency=frequency,
             )
         )
 
@@ -246,17 +251,14 @@ class LocalCache:
         concepts: Sequence[str],
         start_period: str | None = None,
         end_period: str | None = None,
+        frequency: str | None = None,
     ) -> str:
         """Build a compact deterministic cache key for a datasource panel."""
-        areas = ",".join(sorted(str(a).upper() for a in ref_areas))
-        cols = ",".join(sorted(str(c).upper() for c in concepts))
-        raw = f"{source_name.upper()}|{areas}|{cols}|{start_period or ''}|{end_period or ''}"
-        # SHA-1 preserves existing cache keys; this digest is only an identifier,
-        # never a password, signature, or other security-sensitive value.
-        digest = hashlib.sha1(raw.encode("utf-8"), usedforsecurity=False).hexdigest()[
-            :12
-        ]
-        source = re.sub(r"[^A-Z0-9]+", "_", source_name.upper()).strip("_")
-        start = start_period or "start"
-        end = end_period or "latest"
-        return f"source_{source}_{start}_{end}_{digest}"
+        return source_cache_key(
+            source_name,
+            ref_areas,
+            concepts,
+            start_period,
+            end_period,
+            frequency,
+        )
