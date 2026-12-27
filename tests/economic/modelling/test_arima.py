@@ -9,7 +9,7 @@ import pytest
 
 statsmodels = pytest.importorskip("statsmodels", reason="statsmodels not installed")
 
-from macropy.modelling.forecasting.arima import ARIMAForecast  # noqa: E402
+from macropy.analysis.modelling.forecasting.arima import ARIMAForecast  # noqa: E402
 
 # -----------------------------------------------------------------------
 # Helpers

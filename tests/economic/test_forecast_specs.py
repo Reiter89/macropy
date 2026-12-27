@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from macropy.evaluation import (
+from macropy.analysis.evaluation import (
     ANNUAL_BASELINE_SPEC,
     ANNUAL_COMMON_MACRO_SPEC,
     QUARTERLY_BASELINE_SPEC,

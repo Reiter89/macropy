@@ -37,7 +37,7 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from macropy.config.plots.config_plots_base import (
+from macropy.config.plots.config_base import (
     AXES_CONFIG,
     COLOR_BACKGROUND,
     COLOR_GRID,

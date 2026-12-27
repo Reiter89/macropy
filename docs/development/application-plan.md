@@ -22,21 +22,24 @@ DeGiro workflow.
 
 The package retains a Parquet `LocalCache` API for explicit non-app workflows.
 The application does not read or import those old Parquet panels. Its persistent
-cache is SQLite. The separate `EconomicDataReader` has a short-lived in-memory
-TTL cache, which remains separate from provider databases.
+provider-response cache lives outside the provider databases. The databases
+store normalized indicator observations by provider, frequency, concept, area,
+and period. The separate `EconomicDataReader` has a short-lived in-memory TTL
+cache, which remains separate from both app stores.
 
 ## Proposed application layout
 
-- **Data:** provider status, stored-data coverage, database maintenance, backup,
-  restore, and a future SQL database import action.
+- **Data:** provider updates, response-cache freshness, stored-series coverage,
+  database validation, upload/install, backup, restore, and companion repair.
 - **Analysis:** Overview, Economy, Forecasts & Research, and Allocation &
   Decisions.
 - **Settings:** selected home folder and user settings.
 
-Provider data actions live inside their corresponding analysis workflows. The
-analysis update reuses matching SQLite cache entries for up to 12 hours, then
-fetches missing or expired entries automatically. Replacing an existing entry
-backs up that provider database first.
+Provider updates live in Data. IMF, BIS, and OECD can be updated independently
+or together, across annual and quarterly frequency layers. Matching provider
+responses are reused from the separate persistent cache for up to 12 hours;
+Data can force a provider refresh. Analysis reads stored indicator series only
+and reports missing data with a direction to update it in Data.
 
 This layout reorganizes the existing notebook workflows into a small number of
 app areas. The app should call existing package workflows rather than duplicate
@@ -64,29 +67,30 @@ MacroPy home/
 Use a `MACROPY_HOME` environment override and a small per-user pointer to
 remember the selected home, following FinancePy's home-selection convention.
 Do not import or migrate existing Parquet panels. Keep the `LocalCache` package
-API isolated from the app's SQLite cache.
+API isolated from the app's persistent provider-response cache.
 
-### SQLite databases
+### Indicator databases and response cache
 
-Use SQLite, matching FinancePy's durable database type. Keep provider fetchers
-separate and persist their successful results in provider-specific databases
-(initially IMF, BIS, and OECD). Store enough query and observation provenance
-to identify the source, frequency, concepts, areas, period coverage, and fetch
-time. Build combined analysis panels from the provider data using existing
-MacroPy normalization and panel-building code.
+Use provider-specific SQLite databases for normalized indicator observations
+(initially IMF, BIS, and OECD). A row identifies source, frequency, concept,
+area, period, value, and forecast status. Annual and quarterly versions of an
+indicator are separate series layers. Keep fetched provider responses in a
+separate persistent cache under `data/cache/`; key requests deterministically
+and retain fetch timestamps so Data can reuse a matching response for 12 hours.
+Build combined analysis panels from the provider series using existing MacroPy
+normalization and panel-building code.
 
-The first successful explicit fetch for a provider creates that provider's
-database and companion files. Do not create an empty database on app startup.
+The first successful explicit update for a provider creates that provider's
+indicator database and companion files. Do not create an empty database on app startup.
 If a database is missing but backups or companion files exist, show the
 FinancePy-style restore/check-location guidance before offering initialization.
 Before replacing an existing database during a controlled install or migration,
 create a backup. Retain up to three app-created database backups per provider.
 
-Use sibling companion files for provider history/provenance. Keep transient
-response caching and persistent source-panel caching distinct, with documented
-keys and TTLs. Reuse current reader TTL and request throttling behavior where
-applicable. SQLite is the app's durable source cache; old Parquet panels are not
-read or migrated by the app.
+Use sibling companion files for provider history/provenance. Keep the persistent
+provider-response cache separate from the indicator databases and document its
+keys and 12-hour TTL. Reuse current reader TTL and request throttling behavior
+where applicable. Old Parquet panels are not read or migrated by the app.
 
 ### FinancePy conventions to carry over
 
@@ -121,14 +125,14 @@ groups do not apply to the initial MacroPy app.
 3. **Add home and settings management.** Implement shared path/settings helpers
    for `MACROPY_HOME`, home selection, `user/settings.json`, `data/`, and
    `logs/`, without import-time directory or logging side effects.
-4. **Add database and fetch integration.** Persist successful online fetches
-   in the provider databases; reuse existing normalization, rate-limit, retry,
-   and in-memory TTL behavior. Add status, automatic stale-data refresh, backup,
-   restore, and repair controls.
-5. **Build the Streamlit shell.** Add the app entry point with FinancePy's
-   top-level Data, Analysis, and Settings tabs. Put Overview, Economy, Forecasts
-   & Research, and Allocation & Decisions under Analysis. Trigger fetch/update
-   from the corresponding analysis workflow.
+4. **Add database and fetch integration.** Keep normalized indicator series in
+   provider databases and fetched panels in a separate persistent cache. Add
+   explicit per-provider and all-provider update actions under Data, plus
+   status, validated upload/install, backup, restore, and repair controls.
+5. **Build the Streamlit shell.** Keep FinancePy's top-level Data, Analysis,
+   and Settings tabs. Put Overview, Economy, Forecasts & Research, and
+   Allocation & Decisions under Analysis. Analysis reads stored series only;
+   provider network requests start from Data.
 6. **Document and verify the first run.** Add setup/launch and storage guidance,
    then verify offline startup, cached-data use, and a mocked successful fetch
    writing its provider database and companions. Live provider checks remain
@@ -141,11 +145,11 @@ groups do not apply to the initial MacroPy app.
   locations.
 - Existing notebook workflows are represented in the proposed app groups and
   call existing MacroPy APIs.
-- A provider fetch is explicit and triggered by an analysis update. Successful
-  fetched data is persisted to the
-  matching SQLite database with companion metadata and bounded backups.
-- Existing reader TTL and request-limit behavior is preserved; the app uses
-  SQLite for persistent source panels and does not read old Parquet caches.
+- Provider updates are explicit in Data and can target one provider or all.
+  Fetched responses are cached separately; normalized observations are stored
+  in provider-specific databases with companion metadata and bounded backups.
+- Existing reader TTL and request-limit behavior is preserved. Analysis reads
+  provider indicator databases and the app does not read old Parquet caches.
 - Missing databases with backups or companions prompt recovery checks; a new
   empty database is not created on app startup.
 - The first app does not introduce new analysis features or require live
@@ -162,16 +166,18 @@ into its MacroPy-specific guidance.
 - Replaced the stale FinancePy-specific guidance with MacroPy architecture,
   data, privacy, and application conventions while retaining its relevant local
   workflow and safety instructions.
-- Added a selected-home/settings module and SQLite provider panel caches. The
-  app does not read or migrate old Parquet panels.
-- Analysis updates reuse matching SQLite cache entries for 12 hours and fetch
-  missing or expired entries automatically. Replacing an entry backs up its
-  provider database first. Existing short-lived reader TTL and provider
-  retry/rate-limit behavior remain configured.
-- Added the FinancePy-style Data / Analysis / Settings shell, with Overview,
-  Economy, Forecasts & Research, and Allocation & Decisions under Analysis.
-  Data loading is triggered by the corresponding analysis update action and
-  Data provides status and maintenance actions.
+- Added a selected-home/settings module and provider-specific SQLite storage.
+  The app does not read or migrate old Parquet panels.
+- Added the explicit Data-tab provider update orchestration, individual and
+  all-provider buttons, persistent response cache files outside the provider
+  databases, and normalized indicator-series tables. Analysis now uses a
+  read-only storage adapter and reports missing series instead of fetching.
+- Added a staged migration for the previous `panel_cache` database layout.
+  Migration backs up the legacy database before installing normalized series
+  and copying fetched panels into the separate response cache.
+- Added the FinancePy-style Data / Analysis / Settings shell. Data owns provider
+  updates and database maintenance. Overview, Economy, Forecasts & Research,
+  and Allocation & Decisions under Analysis read stored series.
 - Wired the notebook workflows for annual/quarterly outlook, forecast
   comparison, exploratory PCA, fixed-effects and VAR research, synthetic-FCI
   macro allocation, and quality-aware investment decisions. Advanced PMG, GMM,

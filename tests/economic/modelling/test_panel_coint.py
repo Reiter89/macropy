@@ -38,7 +38,7 @@ def make_panel(n_countries: int = 5, n_years: int = 30, seed: int = 17) -> pd.Da
 
 statsmodels = pytest.importorskip("statsmodels", reason="statsmodels not installed")
 
-from macropy.modelling.supervised.panel_reg import PanelReg  # noqa: E402
+from macropy.analysis.modelling.supervised.panel_reg import PanelReg  # noqa: E402
 
 # ===========================================================================
 # Shared fixtures

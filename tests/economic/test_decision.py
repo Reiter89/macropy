@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from macropy import MacroDecision, build_macro_decision
-from macropy.suggestion import MacroAllocationReport
+from macropy.analysis.suggestion import MacroAllocationReport
 
 
 def _report() -> MacroAllocationReport:

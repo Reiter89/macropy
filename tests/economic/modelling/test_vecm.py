@@ -51,7 +51,7 @@ def make_panel(n_countries: int = 3, n_years: int = 30, seed: int = 13) -> pd.Da
 # Imports
 # ---------------------------------------------------------------------------
 
-from macropy.modelling.forecasting.vecm import VECMForecast  # noqa: E402
+from macropy.analysis.modelling.forecasting.vecm import VECMForecast  # noqa: E402
 
 # ===========================================================================
 # Import and validation

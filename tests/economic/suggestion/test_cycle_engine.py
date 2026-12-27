@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.suggestion.cycle_suggestion_engine import (
+from macropy.analysis.suggestion.cycle_suggestion_engine import (
     CycleSuggestionEngine,
     allocation_phase,
 )
-from macropy.suggestion.suggestion_result import SuggestionOutput
+from macropy.analysis.suggestion.suggestion_result import SuggestionOutput
 
 # ---------------------------------------------------------------------------
 # Panel helpers
@@ -276,7 +276,7 @@ class TestPredictCycle:
         mock_instance.fit_predict.return_value = forecast_panel
         mock_cls.return_value = mock_instance
         return patch(
-            "macropy.modelling.forecasting.var.VARForecast",
+            "macropy.analysis.modelling.forecasting.var.VARForecast",
             mock_cls,
         )
 

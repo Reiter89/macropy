@@ -32,7 +32,7 @@ def make_panel(n_countries: int = 3, n_years: int = 30, seed: int = 7) -> pd.Dat
 
 statsmodels = pytest.importorskip("statsmodels", reason="statsmodels not installed")
 
-from macropy.analysis.markov import MarkovRegimeDetector  # noqa: E402
+from macropy.analysis.economic.markov import MarkovRegimeDetector  # noqa: E402
 
 # ===========================================================================
 # select_n_states

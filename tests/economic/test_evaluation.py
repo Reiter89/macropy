@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.evaluation import (
+from macropy.analysis.evaluation import (
     ExpandingRidgeForecaster,
     common_prediction_sample,
     feature_availability,

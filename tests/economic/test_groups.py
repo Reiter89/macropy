@@ -1,4 +1,4 @@
-"""Tests for macropy.groups — resolve_areas, resolve_labeled_areas,
+"""Tests for macropy.config.data.config_group_helpers — resolve_areas, resolve_labeled_areas,
 list_groups, list_indicators."""
 
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from macropy.groups import (
+from macropy.config.data.config_group_helpers import (
     country_catalog,
     indicator_catalog,
     list_groups,

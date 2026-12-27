@@ -2,42 +2,36 @@
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from macropy.analysis.outlook import EconomicOutlook
-from macropy.app.backups import (
-    create_backup,
-    list_backups,
-    restore_backup,
-    validate_database,
+from macropy.analysis.economic.outlook import EconomicOutlook
+from macropy.app.storage import (
+    apply_home_root,
+    ensure_home_directories,
+    get_home_root,
 )
-from macropy.data.contracts import AnnualDataRequest, QuarterlyDataRequest
-from macropy.data.fetcher_annual import AnnualFetcher
-from macropy.data.fetcher_quarterly import QuarterlyFetcher
-from macropy.data.sqlite_cache import ProviderPanelCache
+from macropy.app.streamlit_data import render_data_tab
 from macropy.app.streamlit_workflows import (
     render_econometric_research,
     render_forecast_comparison,
     render_investment_decision,
     render_macro_allocation,
 )
-from macropy.storage import (
-    apply_home_root,
-    ensure_home_directories,
-    get_home_root,
-)
+from macropy.data.core.contracts import AnnualDataRequest, QuarterlyDataRequest
+from macropy.data.storage.series_store import ProviderIndicatorStore
+from macropy.data.storage.sqlite_cache import ProviderPanelCache
+from macropy.data.orchestration.fetcher_annual import AnnualFetcher
+from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
 
 def _show_fetcher(fetcher: object | None, frequency: str) -> None:
     if fetcher is None:
         st.info(
-            "Set the request and choose Update analysis. Matching cached data is "
-            "reused for 12 hours; missing or expired data is fetched automatically. "
-            "No data is fetched on app startup."
+            "Use Data to update the required provider series. Analysis reads the "
+            "indicator databases and never fetches from providers."
         )
         return
     panel = fetcher.panel if frequency == "quarterly" else fetcher.store.panel
@@ -71,85 +65,11 @@ st.caption("Private economic research workspace")
 
 paths = ensure_home_directories()
 cache = ProviderPanelCache(paths["home"])
+analysis_series = ProviderIndicatorStore(paths["home"], read_only=True)
 data_tab, analysis_tab, settings_tab = st.tabs(["Data", "Analysis", "Settings"])
 
 with data_tab:
-    st.subheader("Provider databases and backups")
-    st.caption(f"Data folder: `{paths['databases']}`")
-    st.caption(
-        "Provider data is fetched by the relevant analysis workflow. This page "
-        "manages its SQLite databases and backups."
-    )
-    for provider in ("imf", "bis", "oecd"):
-        database = paths[f"{provider}_database"]
-        companion = database.with_name(f"{provider}_history.json")
-        backups = list_backups(database)
-        with st.expander(provider.upper(), expanded=not database.exists()):
-            if database.is_file():
-                st.write(f"Database: `{database}`")
-                try:
-                    st.caption(f"{len(cache.entries(provider))} cached request(s)")
-                except (OSError, sqlite3.Error, ValueError) as error:
-                    st.error(f"Could not inspect provider database: {error}")
-                st.caption(
-                    f"{len(backups)} of 3 backups · `{database.parent / 'backups'}`"
-                )
-                if not companion.is_file():
-                    st.warning("Provider history companion is missing.")
-                if st.button(
-                    f"Validate {provider.upper()} database", key=f"validate_{provider}"
-                ):
-                    try:
-                        validate_database(database)
-                        st.success("SQLite integrity and provider table checks passed.")
-                    except (OSError, sqlite3.Error, ValueError) as error:
-                        st.error(f"Database validation failed: {error}")
-                if st.button(
-                    f"Back up {provider.upper()} database", key=f"backup_{provider}"
-                ):
-                    try:
-                        created = create_backup(database)
-                        st.success(f"Created `{created.name}`")
-                    except (OSError, sqlite3.Error, ValueError) as error:
-                        st.error(f"Backup failed: {error}")
-                if st.button(
-                    f"Repair {provider.upper()} history companion",
-                    key=f"repair_{provider}",
-                ):
-                    try:
-                        cache.rebuild_history(provider)
-                        st.success("History companion rebuilt from SQLite.")
-                    except (OSError, sqlite3.Error, ValueError) as error:
-                        st.error(f"Repair failed: {error}")
-            else:
-                st.warning("No provider database exists yet.")
-                if backups:
-                    st.warning("A backup exists; restore it before updating analysis.")
-                    if st.button(
-                        f"Restore latest {provider.upper()} backup",
-                        key=f"restore_{provider}",
-                    ):
-                        try:
-                            restored = restore_backup(backups[0], database)
-                            cache.rebuild_history(provider)
-                            st.success(
-                                f"Restored `{restored.name}` and rebuilt history."
-                            )
-                            st.rerun()
-                        except (OSError, sqlite3.Error, ValueError) as error:
-                            st.error(f"Restore failed: {error}")
-                elif companion.exists():
-                    st.warning(
-                        f"Companion file `{companion.name}` exists. Check whether its "
-                        "database was moved before updating analysis."
-                    )
-                else:
-                    st.caption(
-                        "The database and history companion are created after the "
-                        "first successful analysis-triggered provider fetch."
-                    )
-    st.divider()
-    st.caption("SQL database import can be added here as a later maintenance action.")
+    render_data_tab(cache, paths)
 
 with analysis_tab:
     overview_tab, economy_tab, research_tab, decision_tab = st.tabs(
@@ -166,7 +86,7 @@ with analysis_tab:
             overview_group = st.text_input("Country group", "G7")
             overview_annual_start = st.text_input("Annual start year", "1980")
             overview_quarterly_start = st.text_input("Quarterly start", "2000Q1")
-            update_overview = st.form_submit_button("Update macro outlook")
+            update_overview = st.form_submit_button("Run macro outlook")
         if update_overview:
             stage = "annual data fetch"
             try:
@@ -177,7 +97,7 @@ with analysis_tab:
                             start=overview_annual_start,
                             use_source_cache=True,
                         ),
-                        cache=cache,
+                        cache=analysis_series,
                     )
                     stage = "quarterly data fetch"
                     quarterly = QuarterlyFetcher(
@@ -186,13 +106,15 @@ with analysis_tab:
                             start=overview_quarterly_start,
                             use_source_cache=True,
                         ),
-                        cache=cache,
+                        cache=analysis_series,
                     )
                 st.session_state["annual_fetcher"] = annual
                 st.session_state["quarterly_fetcher"] = quarterly
                 st.success("Macro outlook is ready.")
             except Exception as error:
-                st.error(f"Macro outlook failed during {stage}: {error}")
+                st.error(
+                    f"Macro outlook could not load stored data during {stage}: {error}"
+                )
                 with st.expander("Technical details"):
                     st.exception(error)
         annual = st.session_state.get("annual_fetcher")
@@ -218,7 +140,7 @@ with analysis_tab:
                 annual_group = st.text_input("Country group or codes", "G7")
                 annual_start = st.text_input("Start year", "1980")
                 annual_end = st.text_input("End year (blank for latest)", "")
-                update_annual = st.form_submit_button("Update annual analysis")
+                update_annual = st.form_submit_button("Load and analyze annual data")
             if update_annual:
                 try:
                     request = AnnualDataRequest(
@@ -227,8 +149,8 @@ with analysis_tab:
                         end=annual_end or None,
                         use_source_cache=True,
                     )
-                    with st.spinner("Updating annual analysis…"):
-                        fetcher = AnnualFetcher(request, cache=cache)
+                    with st.spinner("Loading stored annual indicator series…"):
+                        fetcher = AnnualFetcher(request, cache=analysis_series)
                     st.session_state["annual_fetcher"] = fetcher
                     st.success("Annual analysis is ready.")
                 except Exception as error:  # provider failures are shown in the app
@@ -241,7 +163,9 @@ with analysis_tab:
                 quarterly_group = st.text_input("Country group or codes", "G7")
                 quarterly_start = st.text_input("Start quarter", "2000Q1")
                 quarterly_end = st.text_input("End quarter (blank for latest)", "")
-                update_quarterly = st.form_submit_button("Update quarterly analysis")
+                update_quarterly = st.form_submit_button(
+                    "Load and analyze quarterly data"
+                )
             if update_quarterly:
                 try:
                     request = QuarterlyDataRequest(
@@ -250,8 +174,8 @@ with analysis_tab:
                         end=quarterly_end or None,
                         use_source_cache=True,
                     )
-                    with st.spinner("Updating quarterly analysis…"):
-                        fetcher = QuarterlyFetcher(request, cache=cache)
+                    with st.spinner("Loading stored quarterly indicator series…"):
+                        fetcher = QuarterlyFetcher(request, cache=analysis_series)
                     st.session_state["quarterly_fetcher"] = fetcher
                     st.success("Quarterly analysis is ready.")
                 except Exception as error:  # provider failures are shown in the app
@@ -263,18 +187,18 @@ with analysis_tab:
             ["Forecast comparison", "Econometric research"]
         )
         with forecast_tab:
-            render_forecast_comparison(cache)
+            render_forecast_comparison(analysis_series)
         with econometric_tab:
-            render_econometric_research(cache)
+            render_econometric_research(analysis_series)
 
     with decision_tab:
         allocation_tab, investment_tab = st.tabs(
             ["Macro allocation", "Investment decision"]
         )
         with allocation_tab:
-            render_macro_allocation(cache)
+            render_macro_allocation(analysis_series)
         with investment_tab:
-            render_investment_decision(cache)
+            render_investment_decision(analysis_series)
 
 with settings_tab:
     user_settings_tab, maintenance_tab = st.tabs(["User", "Maintenance"])
@@ -289,7 +213,9 @@ with settings_tab:
                 st.rerun()
             except (OSError, ValueError) as error:
                 st.error(f"Could not select this home folder: {error}")
-        st.caption("Set `MACROPY_HOME` before launch to override the remembered folder.")
+        st.caption(
+            "Set `MACROPY_HOME` before launch to override the remembered folder."
+        )
     with maintenance_tab:
         st.subheader("Application storage")
         st.write(f"Settings: `{paths['settings']}`")
@@ -297,5 +223,5 @@ with settings_tab:
         st.write(f"Logs: `{paths['logs']}`")
         st.info(
             "Provider database validation, backups, and restore are under Data. "
-            "SQL database import is a planned maintenance workflow."
+            "Previous MacroPy panel-cache databases can be migrated from Data."
         )

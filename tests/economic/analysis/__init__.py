@@ -58,7 +58,7 @@ def make_regime_series(panel: pd.DataFrame) -> pd.Series:
 # Imports
 # ---------------------------------------------------------------------------
 
-from macropy.analysis.vulnerability import (  # noqa: E402
+from macropy.analysis.economic.vulnerability import (  # noqa: E402
     DebtDynamics,
     GrowthAtRisk,
     RecessionProbability,

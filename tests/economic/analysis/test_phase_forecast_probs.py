@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.analysis.phase_forecast import PhaseForecast
-from macropy.analysis.regime import RegimeDetector
+from macropy.analysis.economic.phase_forecast import PhaseForecast
+from macropy.analysis.economic.regime import RegimeDetector
 
 # ---------------------------------------------------------------------------
 # Panel helpers

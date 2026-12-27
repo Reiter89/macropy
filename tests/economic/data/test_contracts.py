@@ -10,14 +10,14 @@ from macropy import (
     IndicatorSpec,
     QuarterlyDataRequest,
 )
-from macropy.config.config_economic_sources import (
+from macropy.config.data.config_sources import (
     aggregation_rules,
     release_lags,
     source_config,
     source_configs,
     validate_source_registry,
 )
-from macropy.config.source_metadata import EconomicSourceConfig
+from macropy.config.data.config_source_metadata import EconomicSourceConfig
 from macropy.data import (
     AnnualFetcher,
     EconomicDataResult,

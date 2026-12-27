@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from statsmodels.tsa.statespace import dynamic_factor
 
-from macropy.suggestion.synthetic_fci import SyntheticFCI
+from macropy.analysis.suggestion.synthetic_fci import SyntheticFCI
 
 
 @pytest.fixture

@@ -72,13 +72,13 @@ class TestPlotGroupComparison:
 
 class TestPlotHeatmapSnapshot:
     def test_returns_figure(self, panel):
-        from macropy.plots.timeseries import plot_heatmap_snapshot
+        from macropy.plots.economic.timeseries import plot_heatmap_snapshot
 
         fig = plot_heatmap_snapshot(panel, year=2019, show=False)
         assert isinstance(fig, Figure)
 
     def test_with_indicators(self, panel):
-        from macropy.plots.timeseries import plot_heatmap_snapshot
+        from macropy.plots.economic.timeseries import plot_heatmap_snapshot
 
         fig = plot_heatmap_snapshot(
             panel, year=2020, indicators=["NGDP_R", "PCPI"], show=False
@@ -88,7 +88,7 @@ class TestPlotHeatmapSnapshot:
 
 class TestPlotRegimeBands:
     def test_returns_figure(self, panel):
-        from macropy.plots.timeseries import plot_regime_bands
+        from macropy.plots.economic.timeseries import plot_regime_bands
 
         years = list(range(2015, 2023))
         countries = ["US"]
@@ -247,7 +247,7 @@ def _make_phase_forecast_data(
 
 class TestPlotPhaseForecast:
     def test_returns_figure(self):
-        from macropy.plots.phase_forecast import plot_phase_forecast
+        from macropy.plots.economic.phase_forecast import plot_phase_forecast
 
         hist_reg, fc_labels, panel = _make_phase_forecast_data()
         fig = plot_phase_forecast(
@@ -300,7 +300,7 @@ class _FakeCLI:
 
 class TestPlotCompositeLeadingIndicator:
     def test_binary_mode(self):
-        from macropy.plots.leading_indicator import (
+        from macropy.plots.economic.leading_indicator import (
             plot_composite_leading_indicator,
         )
 
@@ -309,7 +309,7 @@ class TestPlotCompositeLeadingIndicator:
         assert isinstance(fig, Figure)
 
     def test_multiclass_mode(self):
-        from macropy.plots.leading_indicator import (
+        from macropy.plots.economic.leading_indicator import (
             plot_composite_leading_indicator,
         )
 

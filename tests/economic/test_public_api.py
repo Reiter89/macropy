@@ -3,8 +3,8 @@
 import pytest
 
 import macropy as economic
-from macropy.analysis.experimental import MarkovRegimeDetector
-from macropy.modelling.research import PMGModel, VECMForecast
+from macropy.analysis.economic.experimental import MarkovRegimeDetector
+from macropy.analysis.modelling.research import PMGModel, VECMForecast
 
 
 def test_root_all_contains_only_stable_workflows():
@@ -35,8 +35,8 @@ def test_specialist_objects_are_not_accidental_root_attributes(name):
 
 
 def test_analysis_defaults_are_not_provider_configuration():
-    from macropy.config import config_economic_analysis as analysis_config
-    from macropy.config import config_economic_imf_annual as provider_config
+    from macropy.config.analysis import config_analysis as analysis_config
+    from macropy.config.data.fetchers.imf import config_imf_annual as provider_config
 
     assert analysis_config.REGIME_THRESHOLDS["growth_threshold"] == 0.0
     assert analysis_config.VAR_DEFAULT_INDICATORS == ["NGDP_RPCH", "PCPIPCH", "LUR"]
@@ -47,9 +47,9 @@ def test_analysis_defaults_are_not_provider_configuration():
 
 
 def test_groups_and_panel_schema_are_provider_neutral():
-    from macropy.config import config_economic_groups as groups_config
-    from macropy.config import config_economic_imf_annual as provider_config
-    from macropy.config import config_economic_schema as schema_config
+    from macropy.config.data import config_groups as groups_config
+    from macropy.config.data.fetchers.imf import config_imf_annual as provider_config
+    from macropy.config.analysis import config_schema as schema_config
 
     assert groups_config.COUNTRY_GROUPS["G7"][0] == "US"
     assert groups_config.GROUP_ALIASES["EM"] == "EMERGING"

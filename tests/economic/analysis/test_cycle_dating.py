@@ -33,7 +33,7 @@ def make_panel(n_countries: int = 2, n_years: int = 30, seed: int = 42) -> pd.Da
 # Import
 # ---------------------------------------------------------------------------
 
-from macropy.analysis.cycle_dating import CycleDating  # noqa: E402
+from macropy.analysis.economic.cycle_dating import CycleDating  # noqa: E402
 
 
 class TestCycleDatingImport:

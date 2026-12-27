@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from macropy.metadata import IndicatorRegistry, IndicatorSpec
+from macropy.config.data.config_metadata import IndicatorRegistry, IndicatorSpec
 
 
 def _spec(code="GDP", source="IMF", frequencies=("A",), **kwargs):

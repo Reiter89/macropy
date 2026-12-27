@@ -10,13 +10,13 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from statsmodels.tsa.arima.model import ARIMA
 
-from macropy.evaluation import (
+from macropy.analysis.evaluation import (
     ExpandingRidgeForecaster,
     NaiveForecaster,
     compare_common_sample,
     interval_forecast_metrics,
 )
-from macropy.modelling.forecasting.arima import ARIMAForecast
+from macropy.analysis.modelling.forecasting.arima import ARIMAForecast
 
 
 def _panel(values: list[float]) -> pd.DataFrame:

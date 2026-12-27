@@ -11,7 +11,7 @@ import pytest
 
 statsmodels = pytest.importorskip("statsmodels", reason="statsmodels not installed")
 
-from macropy.modelling.forecasting.var import (  # noqa: E402
+from macropy.analysis.modelling.forecasting.var import (  # noqa: E402
     IRFResult,
     VARForecast,
 )

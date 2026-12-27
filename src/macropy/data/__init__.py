@@ -18,39 +18,39 @@ Public API
 - ``BisCreditFetcher``        — total credit-to-GDP from BIS WS_CREDIT_GAP
 """
 
-from macropy.data.aggregation import aggregate_observations
-from macropy.data.availability import apply_release_lags, availability_report
-from macropy.data.base_fetcher import BaseFetcher, SourceRegistry
-from macropy.data.builder import PanelBuilder
-from macropy.data.cache import LocalCache
-from macropy.data.contracts import (
+from macropy.data.core.aggregation import aggregate_observations
+from macropy.data.core.availability import apply_release_lags, availability_report
+from macropy.data.core.base_fetcher import BaseFetcher, SourceRegistry
+from macropy.data.core.builder import PanelBuilder
+from macropy.data.core.contracts import (
     AnnualDataRequest,
     EconomicDataResult,
     QuarterlyDataRequest,
     SourceStatus,
 )
-from macropy.data.coverage import country_indicator_catalog
-from macropy.data.dataset_annual import AnnualDataset
-from macropy.data.fetcher_annual import AnnualFetcher
-from macropy.data.fetcher_bis import BisFetcher
-from macropy.data.fetcher_imf_annual import ImfAnnualFetcher
-from macropy.data.fetcher_imf_quarterly import ImfQuarterlyFetcher
-from macropy.data.fetcher_oecd import OecdFetcher
-from macropy.data.fetcher_quarterly import QuarterlyFetcher
-from macropy.data.freshness import quarterly_freshness_report
-from macropy.data.panel import PanelStore
-from macropy.data.periods import (
+from macropy.data.core.coverage import country_indicator_catalog
+from macropy.data.core.freshness import quarterly_freshness_report
+from macropy.data.core.panel import PanelStore
+from macropy.data.core.periods import (
     normalise_frequency,
     normalise_period,
     normalise_periods,
 )
-from macropy.data.quality import (
+from macropy.data.core.quality import (
     QUARTERLY_MONITOR_CONTRACT,
     DataQualityContract,
     DataQualityReport,
     IndicatorQualityRequirement,
     evaluate_data_quality,
 )
+from macropy.data.fetchers.bis.fetcher_bis import BisFetcher
+from macropy.data.fetchers.imf.fetcher_imf_annual import ImfAnnualFetcher
+from macropy.data.fetchers.imf.fetcher_imf_quarterly import ImfQuarterlyFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
+from macropy.data.storage.cache import LocalCache
+from macropy.data.orchestration.dataset_annual import AnnualDataset
+from macropy.data.orchestration.fetcher_annual import AnnualFetcher
+from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
 __all__ = [
     "ImfAnnualFetcher",

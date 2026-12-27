@@ -13,7 +13,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from macropy.config.config_economic_imf_annual import (
+from macropy.config.data.fetchers.imf.config_imf_annual import (
     IMF_ALL_INDICATORS,
     IMF_DATASET_ID,
     IMF_DEFAULT_FREQUENCY,

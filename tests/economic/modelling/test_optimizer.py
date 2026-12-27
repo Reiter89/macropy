@@ -10,8 +10,8 @@ from sklearn.linear_model import Ridge
 from sklearn.preprocessing import RobustScaler, StandardScaler
 
 from macropy.data import PanelBuilder
-from macropy.modelling import ModelOptimizer, OptimizationResult
-from macropy.transformation import FeatureMatrixPreparer
+from macropy.analysis.modelling import ModelOptimizer, OptimizationResult
+from macropy.analysis.transformation import FeatureMatrixPreparer
 from tests.economic.data.conftest import make_tidy_df
 
 # ======================================================================

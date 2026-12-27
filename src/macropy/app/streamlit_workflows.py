@@ -7,27 +7,27 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
-from macropy.config.config_economic_regions import ETF_REGION_MEMBERS
-from macropy.data.contracts import AnnualDataRequest, QuarterlyDataRequest
-from macropy.data.fetcher_annual import AnnualFetcher
-from macropy.data.fetcher_quarterly import QuarterlyFetcher
-from macropy.evaluation import (
+from macropy import build_macro_decision
+from macropy.analysis.evaluation import (
     ANNUAL_BASELINE_SPEC,
     QUARTERLY_BASELINE_SPEC,
     compare_annual_quarterly,
     panel_coverage,
     run_backtests,
 )
-from macropy.groups import resolve_areas
-from macropy.modelling.forecasting import VARForecast
-from macropy.modelling.supervised import PanelReg
-from macropy.suggestion import CycleSuggestionEngine, SyntheticFCI
+from macropy.analysis.modelling.forecasting import VARForecast
+from macropy.analysis.modelling.supervised import PanelReg
+from macropy.analysis.suggestion import CycleSuggestionEngine, SyntheticFCI
+from macropy.config.analysis.config_regions import ETF_REGION_MEMBERS
+from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.data import (
     DataQualityContract,
     IndicatorQualityRequirement,
     evaluate_data_quality,
 )
-from macropy import build_macro_decision
+from macropy.data.core.contracts import AnnualDataRequest, QuarterlyDataRequest
+from macropy.data.orchestration.fetcher_annual import AnnualFetcher
+from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
 __all__ = [
     "render_econometric_research",
@@ -75,7 +75,7 @@ def render_forecast_comparison(cache: Any) -> None:
                 use_source_cache=True,
             )
             with st.spinner(
-                "Loading providers and running expanding-window backtests…"
+                "Loading stored provider series and running expanding-window backtests…"
             ):
                 annual = AnnualFetcher(
                     annual_request,
@@ -132,9 +132,7 @@ def render_forecast_comparison(cache: Any) -> None:
         st.warning(
             "The selected data did not produce eligible out-of-sample forecasts."
         )
-        st.dataframe(
-            result["backtest"].eligibility, width="stretch", hide_index=True
-        )
+        st.dataframe(result["backtest"].eligibility, width="stretch", hide_index=True)
         return
     st.markdown("#### Data coverage")
     annual = st.session_state["annual_fetcher"]
@@ -180,9 +178,7 @@ def render_forecast_comparison(cache: Any) -> None:
     st.markdown("#### Latest one-year-ahead predictions")
     st.dataframe(result["latest"].round(2), width="stretch", hide_index=True)
     st.markdown("#### Backtest eligibility")
-    st.dataframe(
-        result["backtest"].eligibility, width="stretch", hide_index=True
-    )
+    st.dataframe(result["backtest"].eligibility, width="stretch", hide_index=True)
 
 
 def render_econometric_research(cache: Any) -> None:
@@ -316,7 +312,9 @@ def render_econometric_research(cache: Any) -> None:
         st.dataframe(result["twoway"].coefficients().round(4), width="stretch")
         from macropy.plots import plot_panelreg_coefs
 
-        _show_figure(plot_panelreg_coefs(result["entity"], title="Entity fixed effects"))
+        _show_figure(
+            plot_panelreg_coefs(result["entity"], title="Entity fixed effects")
+        )
     with var_tab:
         st.dataframe(result["var_summary"].round(3), width="stretch")
         st.dataframe(result["forecasts"].tail(30), width="stretch")
@@ -528,22 +526,16 @@ def render_investment_decision(cache: Any) -> None:
         column for column in review_columns if column in decision.decision_table
     ]
     st.markdown("#### Decision table")
-    st.dataframe(
-        decision.decision_table[available], width="stretch", hide_index=True
-    )
+    st.dataframe(decision.decision_table[available], width="stretch", hide_index=True)
     with st.expander("Ranked allocation views"):
         st.markdown("**Country sectors**")
-        st.dataframe(
-            decision.report.ranked_country_sectors().head(20), width="stretch"
-        )
+        st.dataframe(decision.report.ranked_country_sectors().head(20), width="stretch")
         st.markdown("**Regions**")
         st.dataframe(decision.report.ranked_regions(), width="stretch")
         st.markdown("**Sectors**")
         st.dataframe(decision.report.ranked_sectors(), width="stretch")
         st.markdown("**Region sectors**")
-        st.dataframe(
-            decision.report.ranked_region_sectors().head(20), width="stretch"
-        )
+        st.dataframe(decision.report.ranked_region_sectors().head(20), width="stretch")
     st.markdown("#### Decision readiness")
     st.dataframe(decision.report.readiness, width="stretch")
 
@@ -555,5 +547,3 @@ def _parse_codes(value: str) -> tuple[str, ...]:
     if not codes:
         raise ValueError("Enter at least one country or country group.")
     return codes
-
-

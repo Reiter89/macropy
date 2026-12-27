@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from sklearn.linear_model import Ridge
 
-from macropy.modelling.supervised.walk_forward_cv import (
+from macropy.analysis.modelling.supervised.walk_forward_cv import (
     WalkForwardCV,
     WalkForwardResult,
 )

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.modelling.supervised.panel_reg import PanelReg, PanelRegResult
+from macropy.analysis.modelling.supervised.panel_reg import PanelReg, PanelRegResult
 
 # -----------------------------------------------------------------------
 # Helpers

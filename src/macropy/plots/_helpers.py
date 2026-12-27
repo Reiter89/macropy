@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 
-from macropy.config.plots.config_plots_economic import PHASE_COLORS
+from macropy.config.plots.config_phases import PHASE_COLORS
 
 __all__: list[str] = []  # private — not exported from the package
 

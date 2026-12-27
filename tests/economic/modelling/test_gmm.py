@@ -36,7 +36,7 @@ def make_panel(n_countries: int = 6, n_years: int = 30, seed: int = 42) -> pd.Da
 # Import
 # ---------------------------------------------------------------------------
 
-from macropy.modelling.supervised.gmm import (  # noqa: E402
+from macropy.analysis.modelling.supervised.gmm import (  # noqa: E402
     GMMPanel,
     GMMResult,
 )

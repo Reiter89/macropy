@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from macropy.data.quality import (
+from macropy.data.core.quality import (
     QUARTERLY_MONITOR_CONTRACT,
     DataQualityContract,
     IndicatorQualityRequirement,

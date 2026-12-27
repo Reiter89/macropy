@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.modelling import PCAModel, PLSDAModel
+from macropy.analysis.modelling import PCAModel, PLSDAModel
 
 
 @pytest.fixture

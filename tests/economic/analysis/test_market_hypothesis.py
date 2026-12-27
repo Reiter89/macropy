@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from macropy.analysis.market_hypothesis import (
+from macropy.analysis.economic.market_hypothesis import (
     evaluate_allocation_hypotheses,
 )
 

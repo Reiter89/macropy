@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.analysis.economic_clock import EconomicClock
+from macropy.analysis.economic.economic_clock import EconomicClock
 
 
 def _panel() -> pd.DataFrame:

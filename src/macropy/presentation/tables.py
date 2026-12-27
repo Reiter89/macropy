@@ -31,7 +31,7 @@ def style_kpi_snapshot(
     cmap: str = "RdYlGn",
 ) -> "pd.io.formats.style.Styler":
     """Return a styled multi-indicator KPI snapshot for an economic panel."""
-    from macropy.analysis.summary import SummaryReport  # noqa: PLC0415
+    from macropy.analysis.economic.summary import SummaryReport  # noqa: PLC0415
 
     kpi = SummaryReport(panel).build(year=year, lookback_years=lookback_years)
     return kpi.style.background_gradient(

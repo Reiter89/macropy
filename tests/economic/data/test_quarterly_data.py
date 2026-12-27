@@ -5,30 +5,30 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from macropy.analysis.cycle_dating import CycleDating
-from macropy.analysis.economic_clock import EconomicClock
-from macropy.analysis.frequency import infer_panel_frequency, period_distance
-from macropy.analysis.regime import RegimeDetector
+from macropy.analysis.economic.cycle_dating import CycleDating
+from macropy.analysis.economic.economic_clock import EconomicClock
+from macropy.analysis.economic.frequency import infer_panel_frequency, period_distance
+from macropy.analysis.economic.regime import RegimeDetector
 from macropy.data import PanelBuilder, PanelStore
-from macropy.data.aggregation import aggregate_observations
-from macropy.data.availability import (
+from macropy.data.core.aggregation import aggregate_observations
+from macropy.data.core.availability import (
     apply_release_lags,
     availability_report,
 )
-from macropy.data.base_fetcher import BaseFetcher
-from macropy.data.fetcher_bis import (
+from macropy.data.core.base_fetcher import BaseFetcher
+from macropy.data.fetchers.bis.fetcher_bis import (
     _aggregate_monthly_to_quarterly,
     _period_dict_to_frame,
 )
-from macropy.data.fetcher_imf_quarterly import ImfQuarterlyFetcher
-from macropy.data.fetcher_oecd import OecdFetcher
-from macropy.data.freshness import quarterly_freshness_report
-from macropy.data.periods import normalise_period, normalise_periods
-from macropy.groups import resolve_areas
-from macropy.modelling.forecasting.bvar import BVARForecast
-from macropy.modelling.forecasting.periods import future_periods
-from macropy.modelling.supervised.walk_forward_cv import WalkForwardCV
-from macropy.transformation.quarterly import QuarterlyDerivedIndicators
+from macropy.data.fetchers.imf.fetcher_imf_quarterly import ImfQuarterlyFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
+from macropy.data.core.freshness import quarterly_freshness_report
+from macropy.data.core.periods import normalise_period, normalise_periods
+from macropy.config.data.config_group_helpers import resolve_areas
+from macropy.analysis.modelling.forecasting.bvar import BVARForecast
+from macropy.analysis.modelling.forecasting.periods import future_periods
+from macropy.analysis.modelling.supervised.walk_forward_cv import WalkForwardCV
+from macropy.analysis.transformation.quarterly import QuarterlyDerivedIndicators
 
 
 class QuarterlyTestFetcher(BaseFetcher):
@@ -152,7 +152,7 @@ def test_imf_parser_reads_quarter_observations():
 
 
 def test_quarterly_default_group_expansion():
-    from macropy.data.fetcher_quarterly import QuarterlyFetcher
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
     fetcher = QuarterlyFetcher(auto_run=False)
     groups = fetcher._config["groups"]
@@ -295,7 +295,7 @@ def test_quarterly_gross_debt_uses_trailing_four_quarter_gdp():
 
 
 def test_qnea_configuration_distinguishes_sa_and_nsa():
-    from macropy.config.config_economic_imf_quarterly import (
+    from macropy.config.data.fetchers.imf.config_imf_quarterly import (
         IMF_QUARTERLY_SERIES,
     )
 
@@ -307,7 +307,7 @@ def test_qnea_configuration_distinguishes_sa_and_nsa():
 
 
 def test_external_mappings_have_explicit_units_and_flows():
-    from macropy.config.config_economic_imf_quarterly import (
+    from macropy.config.data.fetchers.imf.config_imf_quarterly import (
         IMF_QUARTERLY_SERIES,
     )
 
@@ -318,7 +318,7 @@ def test_external_mappings_have_explicit_units_and_flows():
 
 
 def test_qgfs_mappings_use_general_government_sector():
-    from macropy.config.config_economic_imf_quarterly import (
+    from macropy.config.data.fetchers.imf.config_imf_quarterly import (
         IMF_QUARTERLY_SERIES,
     )
 
@@ -427,7 +427,7 @@ def test_oecd_open_quarterly_query_uses_last_observations(monkeypatch):
 
 
 def test_quarterly_oecd_config_excludes_annual_real_yield():
-    from macropy.config.config_economic_oecd import (
+    from macropy.config.data.fetchers.oecd.config_oecd import (
         OECD_QUARTERLY_OUT_CONCEPTS,
     )
 
@@ -435,7 +435,7 @@ def test_quarterly_oecd_config_excludes_annual_real_yield():
 
 
 def test_quarterly_source_configs_include_financial_cycle_extensions():
-    from macropy.config.config_economic_sources import source_configs
+    from macropy.config.data.config_sources import source_configs
 
     sources = source_configs("Q")
     assert {
@@ -470,8 +470,8 @@ def test_equity_signals_use_quarter_end_returns_and_rolling_risk():
 
 
 def test_model_readiness_reports_complete_quarters():
-    from macropy.data.fetcher_quarterly import QuarterlyFetcher
-    from macropy.data.panel import PanelStore
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
+    from macropy.data.core.panel import PanelStore
 
     index = pd.MultiIndex.from_product(
         [["US", "DE"], pd.period_range("2025Q1", periods=4, freq="Q")],
@@ -488,8 +488,8 @@ def test_model_readiness_reports_complete_quarters():
 
 
 def test_profile_readiness_uses_configured_feature_profile(monkeypatch):
-    from macropy.data.fetcher_quarterly import QuarterlyFetcher
-    from macropy.data.panel import PanelStore
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
+    from macropy.data.core.panel import PanelStore
 
     index = pd.MultiIndex.from_product(
         [["US"], pd.period_range("2024Q1", periods=4, freq="Q")],
@@ -497,7 +497,7 @@ def test_profile_readiness_uses_configured_feature_profile(monkeypatch):
     )
     panel = pd.DataFrame({"A": range(4)}, index=index)
     monkeypatch.setattr(
-        "macropy.data.fetcher_quarterly.feature_profile",
+        "macropy.data.orchestration.fetcher_quarterly.feature_profile",
         lambda name: ("A",),
     )
     fetcher = object.__new__(QuarterlyFetcher)
@@ -510,8 +510,8 @@ def test_profile_readiness_uses_configured_feature_profile(monkeypatch):
 
 
 def test_require_concepts_raises_for_missing_input():
-    from macropy.data.fetcher_quarterly import QuarterlyFetcher
-    from macropy.data.panel import PanelStore
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
+    from macropy.data.core.panel import PanelStore
 
     index = pd.MultiIndex.from_product(
         [["US"], pd.period_range("2025Q1", periods=4, freq="Q")],

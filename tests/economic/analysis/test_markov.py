@@ -48,7 +48,7 @@ needs_statsmodels = pytest.mark.skipif(
 )
 
 # Import the class unconditionally â€” it must not fail on import.
-from macropy.analysis.markov import MarkovRegimeDetector  # noqa: E402
+from macropy.analysis.economic.markov import MarkovRegimeDetector  # noqa: E402
 
 # ======================================================================
 # Import & validation (no statsmodels required)

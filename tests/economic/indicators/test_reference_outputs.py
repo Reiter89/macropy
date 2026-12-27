@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from macropy.indicators import MacroeconomicAnalyzer
+from macropy.analysis.indicators import MacroeconomicAnalyzer
 
 
 def _clean(value):

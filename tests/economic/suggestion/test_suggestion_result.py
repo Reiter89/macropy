@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from macropy.suggestion.suggestion_result import (
+from macropy.analysis.suggestion.suggestion_result import (
     AssetClassAllocation,
     CyclePosition,
     CycleSignalSet,

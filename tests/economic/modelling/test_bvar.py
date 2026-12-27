@@ -34,7 +34,7 @@ def make_panel(n_countries: int = 3, n_years: int = 25, seed: int = 55) -> pd.Da
 # Imports â€” no dependency guard needed (BVARForecast is pure numpy/pandas)
 # ---------------------------------------------------------------------------
 
-from macropy.modelling.forecasting.bvar import BVARForecast  # noqa: E402
+from macropy.analysis.modelling.forecasting.bvar import BVARForecast  # noqa: E402
 
 # ===========================================================================
 # Import and validation

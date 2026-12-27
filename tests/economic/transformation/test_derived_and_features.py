@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from macropy.data import PanelBuilder
-from macropy.transformation import DerivedIndicators, FeatureMatrixPreparer
+from macropy.analysis.transformation import DerivedIndicators, FeatureMatrixPreparer
 from tests.economic.data.conftest import make_tidy_df
 
 

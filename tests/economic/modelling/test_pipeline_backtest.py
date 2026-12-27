@@ -13,11 +13,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.modelling.supervised.pipeline_backtest import (
+from macropy.analysis.modelling.supervised.pipeline_backtest import (
     PipelineBacktest,
     PipelineBacktestResult,
 )
-from macropy.suggestion.cycle_suggestion_engine import CycleSuggestionEngine
+from macropy.analysis.suggestion.cycle_suggestion_engine import CycleSuggestionEngine
 
 # ---------------------------------------------------------------------------
 # Panel helpers
@@ -319,7 +319,7 @@ class TestPipelineBacktestIntegration:
         mock_var_cls.return_value = mock_var_instance
 
         with patch(
-            "macropy.modelling.forecasting.var.VARForecast",
+            "macropy.analysis.modelling.forecasting.var.VARForecast",
             mock_var_cls,
         ):
             bt = PipelineBacktest(

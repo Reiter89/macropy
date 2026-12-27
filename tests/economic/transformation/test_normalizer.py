@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from macropy.transformation import Normalizer
+from macropy.analysis.transformation import Normalizer
 
 
 @pytest.fixture

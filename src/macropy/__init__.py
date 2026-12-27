@@ -34,20 +34,23 @@ _EXPORTS = {
     "EconomicClock": ("macropy.analysis", "EconomicClock"),
     "DebtDynamics": ("macropy.analysis", "DebtDynamics"),
     "EconomicOutlook": ("macropy.analysis", "EconomicOutlook"),
-    "CycleSuggestionEngine": ("macropy.suggestion", "CycleSuggestionEngine"),
-    "MacroDecision": ("macropy.decision", "MacroDecision"),
-    "build_macro_decision": ("macropy.decision", "build_macro_decision"),
-    "SyntheticFCI": ("macropy.suggestion", "SyntheticFCI"),
-    "resolve_areas": ("macropy.groups", "resolve_areas"),
-    "resolve_labeled_areas": ("macropy.groups", "resolve_labeled_areas"),
-    "list_groups": ("macropy.groups", "list_groups"),
-    "list_indicators": ("macropy.groups", "list_indicators"),
-    "country_catalog": ("macropy.groups", "country_catalog"),
-    "indicator_catalog": ("macropy.groups", "indicator_catalog"),
-    "source_catalog": ("macropy.groups", "source_catalog"),
-    "IndicatorRegistry": ("macropy.metadata", "IndicatorRegistry"),
-    "IndicatorSpec": ("macropy.metadata", "IndicatorSpec"),
-    "INDICATOR_REGISTRY": ("macropy.metadata", "INDICATOR_REGISTRY"),
+    "CycleSuggestionEngine": ("macropy.analysis.suggestion", "CycleSuggestionEngine"),
+    "MacroDecision": ("macropy.analysis.economic.decision", "MacroDecision"),
+    "build_macro_decision": (
+        "macropy.analysis.economic.decision",
+        "build_macro_decision",
+    ),
+    "SyntheticFCI": ("macropy.analysis.suggestion", "SyntheticFCI"),
+    "resolve_areas": ("macropy.config.data.config_group_helpers", "resolve_areas"),
+    "resolve_labeled_areas": ("macropy.config.data.config_group_helpers", "resolve_labeled_areas"),
+    "list_groups": ("macropy.config.data.config_group_helpers", "list_groups"),
+    "list_indicators": ("macropy.config.data.config_group_helpers", "list_indicators"),
+    "country_catalog": ("macropy.config.data.config_group_helpers", "country_catalog"),
+    "indicator_catalog": ("macropy.config.data.config_group_helpers", "indicator_catalog"),
+    "source_catalog": ("macropy.config.data.config_group_helpers", "source_catalog"),
+    "IndicatorRegistry": ("macropy.config.data.config_metadata", "IndicatorRegistry"),
+    "IndicatorSpec": ("macropy.config.data.config_metadata", "IndicatorSpec"),
+    "INDICATOR_REGISTRY": ("macropy.config.data.config_metadata", "INDICATOR_REGISTRY"),
 }
 
 STABLE_API = tuple(_EXPORTS)
@@ -58,8 +61,8 @@ def __getattr__(name: str) -> Any:
     if name not in _EXPORTS:
         raise AttributeError(
             f"module {__name__!r} has no stable attribute {name!r}; "
-            "import specialist objects from economic.data, analysis, "
-            "evaluation, modelling, presentation, or suggestion."
+            "import specialist objects from macropy.data, macropy.analysis, "
+            "macropy.plots, or macropy.presentation."
         )
     module_name, attribute = _EXPORTS[name]
     value = getattr(import_module(module_name), attribute)

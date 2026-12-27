@@ -8,7 +8,7 @@ import pytest
 from matplotlib.figure import Figure
 
 import macropy.plots as economic_plots
-from macropy.config.plots.config_plots_economic import (
+from macropy.config.plots.config_phases import (
     FREQUENCY_STYLES,
     PHASE_COLORS,
     SOURCE_COLORS,

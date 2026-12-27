@@ -8,7 +8,7 @@ import pytest
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 
-from macropy.modelling.supervised.walk_forward_cv import (
+from macropy.analysis.modelling.supervised.walk_forward_cv import (
     WalkForwardCV,
     WalkForwardResult,
 )

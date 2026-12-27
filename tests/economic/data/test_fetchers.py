@@ -5,12 +5,12 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from macropy.data.base_fetcher import BaseFetcher, SourceRegistry
-from macropy.data.cache import LocalCache
-from macropy.data.dataset_annual import AnnualDataset
-from macropy.data.fetcher_annual import AnnualFetcher
-from macropy.data.fetcher_bis import BisFetcher
-from macropy.data.fetcher_oecd import OecdFetcher
+from macropy.data.core.base_fetcher import BaseFetcher, SourceRegistry
+from macropy.data.storage.cache import LocalCache
+from macropy.data.orchestration.dataset_annual import AnnualDataset
+from macropy.data.orchestration.fetcher_annual import AnnualFetcher
+from macropy.data.fetchers.bis.fetcher_bis import BisFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
 
 # ===========================================================================
 # BaseFetcher

@@ -50,7 +50,7 @@ def make_panel(n_countries: int = 4, n_years: int = 25, seed: int = 7) -> pd.Dat
 # Imports
 # ---------------------------------------------------------------------------
 
-from macropy.modelling.supervised.pmg import (  # noqa: E402
+from macropy.analysis.modelling.supervised.pmg import (  # noqa: E402
     PMGModel,
     PMGResult,
 )

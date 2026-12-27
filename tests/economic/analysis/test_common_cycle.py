@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from macropy.analysis.cycle_dating import CommonCycleModel, CycleDating
+from macropy.analysis.economic.cycle_dating import CommonCycleModel, CycleDating
 
 # ---------------------------------------------------------------------------
 # Panel helpers
