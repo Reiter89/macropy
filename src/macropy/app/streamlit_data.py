@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -22,16 +23,31 @@ from macropy.app.database_migration import (
     migrate_legacy_panel_database,
 )
 from macropy.config.data.config_group_helpers import resolve_areas
+from macropy.config.data.fetchers.yahoo.config_yahoo_market import MARKET_SERIES
 from macropy.data.catalog import series_for, source_name
+from macropy.data.core.aggregation import aggregate_daily_market_prices
 from macropy.data.core.contracts import AnnualDataRequest, QuarterlyDataRequest
+from macropy.data.fetchers.yahoo.fetcher_yahoo_market import YahooMarketFetcher
+from macropy.data.orchestration.market_updates import (
+    MarketUpdateResult,
+    update_market_series,
+)
 from macropy.data.orchestration.provider_updates import (
     update_all_providers,
     update_provider,
 )
+from macropy.data.storage.market_cache import MarketPriceCache
+from macropy.data.storage.market_store import MarketPriceStore
 from macropy.data.storage.series_store import ProviderIndicatorStore
 from macropy.data.storage.sqlite_cache import ProviderPanelCache
 
 __all__ = ["render_data_tab"]
+
+
+@st.cache_resource
+def _market_fetcher(cache_dir: Path) -> YahooMarketFetcher:
+    """Keep the bounded in-memory benchmark response cache across reruns."""
+    return YahooMarketFetcher(cache_dir=cache_dir)
 
 
 def _update_status_frame(results: list[object]) -> pd.DataFrame:
@@ -121,9 +137,9 @@ def _indicator_glossary_frame() -> pd.DataFrame:
                             else spec.is_default_quarterly
                         ),
                         "description": spec.description,
-                        "provider status": "Paused"
-                        if provider == "bis"
-                        else "Available",
+                        "provider status": (
+                            "Paused" if provider == "bis" else "Available"
+                        ),
                     }
                 )
     return pd.DataFrame(rows)
@@ -474,6 +490,271 @@ def render_data_tab(cache: ProviderPanelCache, paths: dict[str, Path]) -> None:
         width="stretch",
         hide_index=True,
     )
+
+    st.divider()
+    st.subheader("Market benchmark data")
+    st.caption(
+        "Daily adjusted market prices are stored separately from macro indicators. "
+        "Updates refresh the latest stored week; refetch history downloads the full "
+        "selected date range and upserts it. Fresh exact-range responses are reused "
+        "for 12 hours."
+    )
+    st.caption(f"Benchmark database: `{paths['market_database']}`")
+    st.caption(
+        "Catalog series use the provider's index close or adjusted ETF close. "
+        "Index levels are in index points and should be compared through returns."
+    )
+    with st.expander(f"Yahoo equity, sector, and bond catalog ({len(MARKET_SERIES)})"):
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "series": spec.code,
+                        "label": spec.label,
+                        "asset class": spec.asset_class,
+                        "instrument": spec.instrument_type,
+                        "area": spec.exposure_area,
+                        "region": spec.region,
+                        "equity sector": spec.sector,
+                        "bond segment": spec.bond_segment,
+                        "credit quality": spec.credit_quality,
+                        "maturity": spec.maturity_band,
+                        "quote currency": spec.quote_currency,
+                        "currency hedged": spec.currency_hedged,
+                        "Yahoo symbol": spec.provider_symbol,
+                        "price basis": spec.price_basis,
+                        "underlying index": spec.underlying_index,
+                        "description": spec.description,
+                    }
+                    for spec in MARKET_SERIES
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
+    symbol_to_spec = {spec.provider_symbol: spec for spec in MARKET_SERIES}
+    all_market_symbols = list(symbol_to_spec)
+    global_symbols = [
+        spec.provider_symbol
+        for spec in MARKET_SERIES
+        if spec.code
+        in {
+            "WORLD_DEVELOPED_IWDA",
+            "GLOBAL_ALL_COUNTRY_ACWI",
+            "GLOBAL_AGGREGATE_BNDW",
+            "US_AGGREGATE_AGG",
+        }
+    ]
+    equity_symbols = [
+        spec.provider_symbol
+        for spec in MARKET_SERIES
+        if spec.asset_class == "equity" and not spec.sector
+    ]
+    sector_symbols = [spec.provider_symbol for spec in MARKET_SERIES if spec.sector]
+    bond_symbols = [
+        spec.provider_symbol for spec in MARKET_SERIES if spec.asset_class == "bond"
+    ]
+    market_start, market_actions = st.columns([2, 3])
+    with market_start:
+        market_start_date = st.date_input(
+            "Benchmark history from",
+            value=date(2000, 1, 1),
+            min_value=date(1900, 1, 1),
+            max_value=date.today(),
+            key="market_benchmark_start",
+        )
+        market_preset = st.selectbox(
+            "Market series selection",
+            (
+                "Global benchmarks",
+                "All area equity indexes and ETFs",
+                "All US equity sectors",
+                "All bond series",
+                "All market series",
+                "Custom selection",
+            ),
+            key="market_series_preset",
+        )
+        preset_symbols = {
+            "Global benchmarks": global_symbols,
+            "All area equity indexes and ETFs": equity_symbols,
+            "All US equity sectors": sector_symbols,
+            "All bond series": bond_symbols,
+            "All market series": all_market_symbols,
+        }
+        if market_preset == "Custom selection":
+            selected_market_symbols = st.multiselect(
+                "Series to update",
+                options=all_market_symbols,
+                default=global_symbols,
+                format_func=lambda symbol: (
+                    f"{symbol_to_spec[symbol].label} · "
+                    f"{symbol_to_spec[symbol].exposure_area} · "
+                    f"{symbol_to_spec[symbol].provider_symbol}"
+                ),
+                key="market_benchmark_symbols",
+            )
+        else:
+            selected_market_symbols = preset_symbols[market_preset]
+            st.caption(
+                f"{len(selected_market_symbols)} series selected; the five-second "
+                "provider pacing is applied between Yahoo requests."
+            )
+    market_store = MarketPriceStore(paths["home"])
+    market_cache = MarketPriceCache(paths["home"])
+    market_fetcher = _market_fetcher(paths["market_cache"] / "yfinance")
+    market_progress = st.empty()
+
+    def show_market_progress(message: str) -> None:
+        market_progress.caption(f"⏳ {message}")
+
+    with market_actions:
+        st.markdown(f"**{len(selected_market_symbols)} benchmark(s) selected**")
+        update_col, refetch_col = st.columns(2)
+        with update_col:
+            if st.button(
+                "Update selected benchmarks",
+                key="update_market_benchmark",
+                disabled=not selected_market_symbols,
+            ):
+                results = []
+                with st.spinner("Updating selected benchmark prices…"):
+                    for symbol in selected_market_symbols:
+                        try:
+                            results.append(
+                                update_market_series(
+                                    symbol,
+                                    market_start_date.isoformat(),
+                                    market_store,
+                                    market_cache,
+                                    market_fetcher,
+                                    progress_callback=show_market_progress,
+                                )
+                            )
+                        except Exception as error:
+                            results.append(
+                                MarketUpdateResult(
+                                    symbol=symbol,
+                                    state="error",
+                                    start_date=market_start_date.isoformat(),
+                                    end_date=date.today().isoformat(),
+                                    message=str(error),
+                                )
+                            )
+                st.session_state["market_update_results"] = results
+                st.session_state.pop("market_update_error", None)
+        with refetch_col:
+            if st.button(
+                "Refetch selected histories",
+                key="refetch_market_benchmark",
+                disabled=not selected_market_symbols,
+            ):
+                results = []
+                with st.spinner("Refetching selected benchmark histories…"):
+                    for symbol in selected_market_symbols:
+                        try:
+                            results.append(
+                                update_market_series(
+                                    symbol,
+                                    market_start_date.isoformat(),
+                                    market_store,
+                                    market_cache,
+                                    market_fetcher,
+                                    force_refresh=True,
+                                    progress_callback=show_market_progress,
+                                )
+                            )
+                        except Exception as error:
+                            results.append(
+                                MarketUpdateResult(
+                                    symbol=symbol,
+                                    state="error",
+                                    start_date=market_start_date.isoformat(),
+                                    end_date=date.today().isoformat(),
+                                    message=str(error),
+                                )
+                            )
+                st.session_state["market_update_results"] = results
+                st.session_state.pop("market_update_error", None)
+    market_results = st.session_state.get("market_update_results", [])
+    if market_results:
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "symbol": result.symbol,
+                        "status": result.state.replace("_", " ").title(),
+                        "range requested": f"{result.start_date} → {result.end_date}",
+                        "rows upserted": result.rows,
+                        "cache reused": result.cache_hit,
+                        "details": result.message,
+                    }
+                    for result in market_results
+                ]
+            ),
+            width="stretch",
+            hide_index=True,
+        )
+    coverage_rows = []
+    recent_frames = []
+    quarterly_frames = []
+    for spec in MARKET_SERIES:
+        market_prices = market_store.load(spec.provider_symbol)
+        if market_prices.empty:
+            continue
+        coverage_rows.append(
+            {
+                "series": spec.code,
+                "benchmark": spec.label,
+                "asset class": spec.asset_class,
+                "instrument": spec.instrument_type,
+                "area": spec.exposure_area,
+                "region": spec.region,
+                "sector": spec.sector,
+                "bond segment": spec.bond_segment,
+                "symbol": spec.provider_symbol,
+                "currency": spec.quote_currency,
+                "first date": market_prices["date"].min(),
+                "latest date": market_prices["date"].max(),
+                "observations": len(market_prices),
+                "latest close": float(market_prices["close"].iloc[-1]),
+            }
+        )
+        recent_frames.append(market_prices.tail(10))
+        quarterly_frames.append(aggregate_daily_market_prices(market_prices))
+    if coverage_rows:
+        st.markdown("**Stored benchmark coverage**")
+        st.dataframe(pd.DataFrame(coverage_rows), width="stretch", hide_index=True)
+        stored_market_catalog = market_store.catalog()
+        with st.expander(
+            f"Market metadata persisted with this database ({len(stored_market_catalog)})"
+        ):
+            st.dataframe(stored_market_catalog, width="stretch", hide_index=True)
+        with st.expander("Recent benchmark observations"):
+            st.dataframe(
+                pd.concat(recent_frames, ignore_index=True).sort_values(
+                    ["symbol", "date"], ascending=[True, False]
+                ),
+                width="stretch",
+                hide_index=True,
+            )
+        quarterly_view = pd.concat(quarterly_frames, ignore_index=True)
+        with st.expander("Derived quarterly benchmark view"):
+            st.caption(
+                "Quarter-end close uses the last available trading-day close in "
+                "each quarter. Quarterly return is the simple percent change from "
+                "the previous consecutive quarter; gaps remain blank. Daily stored "
+                "observations are unchanged."
+            )
+            st.dataframe(
+                quarterly_view.tail(60).sort_values(
+                    ["symbol", "quarter"], ascending=[True, False]
+                ),
+                width="stretch",
+                hide_index=True,
+            )
+    else:
+        st.info("No benchmark prices are stored yet.")
 
     st.divider()
     st.subheader("Stored provider databases")

@@ -74,6 +74,8 @@ def get_storage_paths(home_root: Path | None = None) -> dict[str, Path]:
         "imf_database": databases / "imf" / "imf_history.db",
         "bis_database": databases / "bis" / "bis_history.db",
         "oecd_database": databases / "oecd" / "oecd_history.db",
+        "market_database": databases / "market" / "benchmark_history.db",
+        "market_cache": data / "cache" / "market",
         "logs": root / "logs",
     }
 

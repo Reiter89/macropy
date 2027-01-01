@@ -139,3 +139,47 @@ annual and quarterly updates. OECD now has frequency-specific entry points,
 configs, dataset dispatch, and dataflow helpers. Common rate handling, SDMX
 parsing, HTTP, and provenance stay in the provider facade. Provider
 implementations should retain their existing public import APIs.
+
+## Market benchmark prices
+
+Daily market prices use a separate Yahoo Finance adapter and SQLite database;
+they do not enter the annual or quarterly macro indicator contract. The catalog
+contains global and regional equity benchmarks, all eleven US sector ETF
+proxies, and global, US, UK, Canadian, Japanese, Chinese, and Australian bond
+ETF proxies. It begins with `IWDA.AS`, matching FinancePy's
+default benchmark symbol. Catalog entries include area, region, sector or bond
+segment, credit quality, maturity, quote currency, hedge status, and underlying
+index where applicable. The Data tab lets users update selected catalog
+symbols.
+
+The fetcher requests Yahoo's adjusted daily history (`auto_adjust=True`) and
+stores the close, provider symbol, date, and volume when available. Equity
+index closes are provider index-point levels; ETF closes are adjusted market
+prices, so the two instrument types must be identified when comparing series.
+ETF prices are useful tradable proxies for broad area, sector, and bond
+performance, but are not the same as provider index levels or bond yields.
+
+The live catalog sweep for 2026 is recorded in
+`docs/development/data/yahoo-market-coverage.csv`. Three initially proposed
+entries were excluded from the active catalog after the sweep: Yahoo returned
+no history for `^TOPX` and `IEGA.L`, while `000300.SS` returned only one daily
+observation. `^N225` and `000001.SS` provide Japan and China index coverage in
+the meantime. The active bond catalog has global aggregate exposure, but no
+direct euro sovereign ETF until a Yahoo symbol passes the same coverage check.
+The coverage script marks fewer than ten observations as `insufficient_data`
+so isolated provider rows do not pass as usable history.
+
+The market response cache follows FinancePy's benchmark settings: exact symbol
+and date-range entries have a 12-hour TTL, the fetcher keeps at most 128 recent
+requests in memory, and provider calls are separated by five seconds. MacroPy
+also persists successful response panels under `data/cache/market/` so the
+same range can be reused after an app restart. The database is created only
+after a nonempty successful fetch and upserts by `(symbol, date)`. Incremental
+updates refresh the last stored week to pick up recent corrections; full
+refetches bypass both caches and fetch from the selected start date. Existing
+database content is backed up before an upsert.
+
+Daily observations remain the stored source. The Data tab also exposes a
+derived quarterly view: last available trading-day close per quarter and simple
+quarter-on-quarter percentage returns. A return is blank when the previous
+calendar quarter is absent; the derivation never overwrites daily data.

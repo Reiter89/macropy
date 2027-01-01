@@ -11,7 +11,59 @@ from macropy.config.data.config_sources import (
 )
 from macropy.data.core.periods import normalise_frequency, normalise_periods
 
-__all__ = ["aggregate_observations"]
+__all__ = ["aggregate_daily_market_prices", "aggregate_observations"]
+
+
+def aggregate_daily_market_prices(frame: pd.DataFrame) -> pd.DataFrame:
+    """Build quarter-end closes and consecutive-quarter simple returns.
+
+    The final available trading-day close in each calendar quarter becomes the
+    quarter-end close. Returns are percentages and are emitted only when the
+    preceding calendar quarter is present in the input.
+    """
+    columns = [
+        "symbol",
+        "quarter",
+        "quarter_end_date",
+        "quarter_end_close",
+        "quarterly_return_percent",
+    ]
+    if frame.empty:
+        return pd.DataFrame(columns=columns)
+    required = {"symbol", "date", "close"}
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(
+            f"Daily market data is missing required columns: {sorted(missing)}"
+        )
+    daily = frame.loc[:, ["symbol", "date", "close"]].copy()
+    daily["date"] = pd.to_datetime(daily["date"], errors="coerce")
+    if daily["date"].isna().any():
+        raise ValueError("Daily market data contains invalid dates.")
+    daily["close"] = pd.to_numeric(daily["close"], errors="coerce")
+    daily = daily.dropna(subset=["close"]).sort_values(["symbol", "date"])
+    daily["quarter"] = daily["date"].dt.to_period("Q")
+    quarter_end = (
+        daily.groupby(["symbol", "quarter"], as_index=False, observed=True)
+        .agg(quarter_end_date=("date", "max"), quarter_end_close=("close", "last"))
+        .sort_values(["symbol", "quarter"])
+        .reset_index(drop=True)
+    )
+    quarter_end["quarterly_return_percent"] = float("nan")
+    for _, positions in quarter_end.groupby("symbol", sort=False).groups.items():
+        rows = list(positions)
+        quarter_index = pd.PeriodIndex(quarter_end.loc[rows, "quarter"], freq="Q")
+        consecutive = pd.Series(quarter_index.asi8).diff().eq(1).to_numpy()
+        closes = quarter_end.loc[rows, "quarter_end_close"]
+        returns = closes.pct_change(fill_method=None) * 100
+        quarter_end.loc[rows, "quarterly_return_percent"] = returns.where(
+            consecutive
+        ).to_numpy()
+    quarter_end["quarter"] = quarter_end["quarter"].astype(str)
+    quarter_end["quarter_end_date"] = quarter_end["quarter_end_date"].dt.strftime(
+        "%Y-%m-%d"
+    )
+    return quarter_end.loc[:, columns]
 
 
 def aggregate_observations(
