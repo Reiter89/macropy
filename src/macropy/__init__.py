@@ -46,6 +46,7 @@ _EXPORTS = {
     "list_groups": ("macropy.config.data.config_group_helpers", "list_groups"),
     "list_indicators": ("macropy.config.data.config_group_helpers", "list_indicators"),
     "country_catalog": ("macropy.config.data.config_group_helpers", "country_catalog"),
+    "area_catalog": ("macropy.config.data.config_group_helpers", "area_catalog"),
     "indicator_catalog": ("macropy.config.data.config_group_helpers", "indicator_catalog"),
     "source_catalog": ("macropy.config.data.config_group_helpers", "source_catalog"),
     "IndicatorRegistry": ("macropy.config.data.config_metadata", "IndicatorRegistry"),

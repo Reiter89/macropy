@@ -40,6 +40,11 @@ independent of the panel workflow. Its heuristics are exploratory; confidence
 scores are not calibrated probabilities. Its migration tests compare two synthetic
 scenarios against recorded outputs from before extraction.
 
+For the provider pipeline, series ownership, and data workflow checks, see the
+[data pipeline guide](development/data-pipeline.md). The detailed quarterly
+provider inventory and milestone tracker remain in the
+[quarterly data roadmap](development/quarterly-data-roadmap.md).
+
 `data.readers.EconomicDataReader` preserves the secondary economic-series reader,
 including its memory cache, retry defaults and request throttling. Its cache is
 separate from panel Parquet persistence, as before. App provider response caching

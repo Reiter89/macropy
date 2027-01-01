@@ -39,7 +39,10 @@ The app is local and single-user. Select a MacroPy home in **Settings**, or set
 Overview, Economy, Forecasts & Research, and Allocation & Decisions.
 
 Use **Data** to update IMF, BIS, and OECD annual and quarterly series
-individually or together. A matching provider response is reused from the
+individually or together. Quarterly MacroPy ownership currently uses IMF and
+OECD; BIS quarterly updates are paused. See the
+[data pipeline guide](docs/development/data-pipeline.md) for the runtime path,
+ownership rules, request handling, and development checks. A matching provider response is reused from the
 separate persistent cache for up to 12 hours; the force-refresh option requests
 new data. Analysis reads normalized indicator-series rows from the provider
 databases and does not fetch from providers. No data is fetched on startup.
@@ -64,12 +67,4 @@ offline test suite.
 
 ## Source layout
 
-`src/macropy/` separates `app/`, `config/`, `data/`, `analysis/`, and `plots/`.
-Provider adapters live under `data/fetchers/{imf,bis,oecd}/` and use names such
-as `fetcher_imf_annual.py` and `fetcher_bis.py`. Data definitions are in
-`config/data/`. Update orchestration is under `data/orchestration/`, canonical
-provider mapping is under `data/mapping/`, and storage adapters are under
-`data/storage/`. Economic analysis modules are under
-`analysis/economic/`; modelling, evaluation, indicators, suggestions, and
-transformations are grouped under `analysis/`. Plot modules are split between
-`plots/economic/` and `plots/models/`.
+The full source-tree overview is in [architecture](docs/architecture.md).

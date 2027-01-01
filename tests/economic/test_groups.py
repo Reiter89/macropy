@@ -32,7 +32,7 @@ def test_indicator_catalog_documents_annual_sources():
 
 def test_indicator_catalog_documents_quarterly_metadata():
     result = indicator_catalog("Q", concepts=["NGDP_R", "GOV_BOND_YIELD_LT"])
-    assert list(result["source"]) == ["IMF QNEA", "OECD"]
+    assert list(result["source"]) == ["IMF IMF.STA/QNEA/+", "OECD"]
     assert list(result["frequency"].unique()) == ["Q"]
 
 

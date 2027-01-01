@@ -1,5 +1,6 @@
-"""OECD data adapters."""
+"""OECD annual and quarterly data adapters."""
 
-from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd_annual import OecdAnnualFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd_quarterly import OecdQuarterlyFetcher
 
-__all__ = ["OecdFetcher"]
+__all__ = ["OecdAnnualFetcher", "OecdQuarterlyFetcher"]

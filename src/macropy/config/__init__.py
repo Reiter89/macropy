@@ -35,7 +35,7 @@ from macropy.config.data.fetchers.imf.config_imf_annual import (
 from macropy.config.data.fetchers.imf.config_imf_quarterly import (
     IMF_QUARTERLY_SOURCE_CONFIG,
 )
-from macropy.config.data.fetchers.oecd.config_oecd import OECD_SOURCE_CONFIG
+from macropy.config.data.fetchers.oecd.config_oecd_common import OECD_SOURCE_CONFIG
 from macropy.config.analysis.config_profiles import FEATURE_PROFILES, feature_profile
 from macropy.config.analysis.config_schema import (
     AREA_COL,

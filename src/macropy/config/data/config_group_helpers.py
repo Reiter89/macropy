@@ -33,13 +33,15 @@ from macropy.config.data.config_groups import (
     COUNTRY_GROUPS,
     COUNTRY_NAMES,
     GROUP_ALIASES,
+    PROVIDER_AGGREGATE_NAMES,
+    PROVIDER_AGGREGATE_PROVIDERS,
 )
+from macropy.config.data.config_metadata import INDICATOR_REGISTRY
+from macropy.config.data.config_sources import source_configs
 from macropy.config.data.fetchers.imf.config_imf_annual import (
     IMF_ALL_INDICATORS,
     IMF_INDICATOR_CATEGORIES,
 )
-from macropy.config.data.config_sources import source_configs
-from macropy.config.data.config_metadata import INDICATOR_REGISTRY
 
 __all__ = [
     "resolve_areas",
@@ -47,6 +49,7 @@ __all__ = [
     "list_groups",
     "list_indicators",
     "country_catalog",
+    "area_catalog",
     "indicator_catalog",
     "source_catalog",
 ]
@@ -90,6 +93,47 @@ def country_catalog(group: Union[str, List[str], None] = None) -> pd.DataFrame:
             }
             for code in codes
         ]
+    )
+
+
+def area_catalog(spec: Union[str, List[str], None] = None) -> pd.DataFrame:
+    """Return country and provider-aggregate areas with their area type.
+
+    Country groups remain country-only. Pass an explicit list such as
+    ``["EU"]`` to select the provider's European Union aggregate; the plain
+    string ``"EU"`` continues to resolve to MacroPy's configured EU country
+    group.
+    """
+    selected = set(resolve_areas(spec)) if spec is not None else None
+    rows = []
+    for code, name in COUNTRY_NAMES.items():
+        if selected is None or code in selected:
+            rows.append(
+                {
+                    "code": code,
+                    "area": name,
+                    "area_type": "country",
+                    "provider": "",
+                    "groups": ", ".join(
+                        group
+                        for group, members in COUNTRY_GROUPS.items()
+                        if code in members
+                    ),
+                }
+            )
+    for code, name in PROVIDER_AGGREGATE_NAMES.items():
+        if selected is None or code in selected:
+            rows.append(
+                {
+                    "code": code,
+                    "area": name,
+                    "area_type": "provider_aggregate",
+                    "provider": PROVIDER_AGGREGATE_PROVIDERS[code],
+                    "groups": "",
+                }
+            )
+    return pd.DataFrame(
+        rows, columns=["code", "area", "area_type", "provider", "groups"]
     )
 
 
@@ -155,7 +199,7 @@ def resolve_areas(spec: Union[str, List[str]]) -> List[str]:
           (Southeast Asia), ``"LAC"`` (Latin America), ``"MEAST"``
           (Middle East), ``"AFRICA"`` (Sub-Saharan Africa)
         * **Single country code** — ``"US"``, ``"DE"``
-        * **Comma-separated codes** — ``"US,DE,FR,JP"``
+        * **Comma-separated custom area list** — ``"US,DE,FR,JP"``
         * **List of codes** — ``["US", "DE", "FR"]``
 
     Returns
@@ -179,7 +223,13 @@ def resolve_areas(spec: Union[str, List[str]]) -> List[str]:
     5. Fall back to treating it as a single country code.
 
     To force a literal country code that happens to match an alias (e.g.
-    Namibia ``"NA"``), wrap it in a list: ``resolve_areas(["NA"])``.
+    Namibia ``"NA"``), wrap it in a list: ``resolve_areas(["NA"])``. Use
+    the same form for provider aggregates, such as ``resolve_areas(["EU"])``;
+    plain ``"EU"`` continues to expand the configured EU country group.
+
+    Custom named groups can be added to ``COUNTRY_GROUPS``. Area-level
+    coverage is independent: a selected group does not require every provider
+    series to exist for every member.
     """
     if isinstance(spec, (list, tuple)):
         return list(dict.fromkeys(str(c).strip().upper() for c in spec))

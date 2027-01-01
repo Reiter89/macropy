@@ -136,7 +136,8 @@ class PanelBuilder:
             return self.build(result)
         # Long format — concat and build
         combined = pd.concat(
-            [df for df, wide in zip(tidys, is_wide) if not wide], ignore_index=True
+            [df for df, wide in zip(tidys, is_wide, strict=False) if not wide],
+            ignore_index=True,
         )
         return self.build(combined)
 

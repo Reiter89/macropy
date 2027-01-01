@@ -35,6 +35,7 @@ def test_stable_exports():
         "list_groups",
         "EconomicOutlook",
         "country_catalog",
+        "area_catalog",
         "CycleSuggestionEngine",
     }
     assert set(macropy.__all__) == expected

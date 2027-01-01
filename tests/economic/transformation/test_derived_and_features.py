@@ -3,9 +3,9 @@
 import pandas as pd
 import pytest
 
-from macropy.data import PanelBuilder
 from macropy.analysis.transformation import DerivedIndicators, FeatureMatrixPreparer
-from tests.economic.data.conftest import make_tidy_df
+from macropy.data import PanelBuilder
+from tests.economic._economic_helpers import make_tidy_df
 
 
 @pytest.fixture
@@ -272,9 +272,9 @@ class TestFeatureMatrixPreparerEdgeCases:
             include_group_dummies=True,
         )
         grp_cols = [c for c in X.columns if c.startswith("grp_")]
-        assert (
-            len(grp_cols) > 0
-        ), "Expected at least one grp_* column with include_group_dummies=True"
+        assert len(grp_cols) > 0, (
+            "Expected at least one grp_* column with include_group_dummies=True"
+        )
 
     def test_include_group_dummies_country(self, panel):
         """include_group_dummies=True with sample_dim='country' also appends dummies."""
@@ -294,6 +294,6 @@ class TestFeatureMatrixPreparerEdgeCases:
         grp_cols = [c for c in X.columns if c.startswith("grp_")]
         for col in grp_cols:
             unique_vals = set(X[col].dropna().unique())
-            assert unique_vals.issubset(
-                {0, 1}
-            ), f"{col} has non-binary values: {unique_vals}"
+            assert unique_vals.issubset({0, 1}), (
+                f"{col} has non-binary values: {unique_vals}"
+            )

@@ -48,10 +48,12 @@ from __future__ import annotations
 
 from datetime import datetime
 from logging import getLogger as setup_logger
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 import pandas as pd
 
+from macropy.config.analysis.config_schema import DECIMAL_PLACES
+from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.config.data.fetchers.imf.config_imf_annual import (
     IMF_ALL_INDICATORS,
     IMF_BATCH_SIZE,
@@ -63,10 +65,9 @@ from macropy.config.data.fetchers.imf.config_imf_annual import (
     IMF_SOURCE_CONFIG,
     IMF_SOURCE_ID,
 )
-from macropy.config.analysis.config_schema import DECIMAL_PLACES
-from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.config.data.fetchers.imf.config_imf_areas import IMF_ISO2_TO_ISO3
 from macropy.data.core.base_fetcher import BaseFetcher
+from macropy.data.core.http import rate_limited_get
 
 __all__ = ["ImfAnnualFetcher"]
 
@@ -83,12 +84,21 @@ class ImfAnnualFetcher(BaseFetcher):
     library client is used; HTTP requests are made directly via *requests*.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, progress_callback: Callable[[str], None] | None = None) -> None:
+        self._progress_callback = progress_callback
+        self._query_provenance: List[Dict[str, Any]] = []
+        self._query_errors: List[Dict[str, Any]] = []
         logger.info(
             "ImfAnnualFetcher initialised (source=%s, dataset=%s).",
             IMF_SOURCE_ID,
             IMF_DATASET_ID,
         )
+
+    def set_progress_callback(
+        self, progress_callback: Callable[[str], None] | None
+    ) -> None:
+        """Replace the optional callback used for live fetch progress."""
+        self._progress_callback = progress_callback
 
     @property
     def source_name(self) -> str:
@@ -98,6 +108,16 @@ class ImfAnnualFetcher(BaseFetcher):
     def source_config(self):
         return IMF_SOURCE_CONFIG
 
+    @property
+    def query_provenance(self) -> List[Dict[str, Any]]:
+        """Return successful and valid-empty WEO batch outcomes."""
+        return [dict(item) for item in self._query_provenance]
+
+    @property
+    def query_errors(self) -> List[Dict[str, Any]]:
+        """Return failed HTTP and response-parse batches."""
+        return [dict(item) for item in self._query_errors]
+
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
@@ -105,10 +125,12 @@ class ImfAnnualFetcher(BaseFetcher):
     def fetch(
         self,
         concepts: Sequence[str],
-        ref_areas: Sequence[str],
-        start_period: str = IMF_DEFAULT_PARAMS["startPeriod"],
+        ref_areas: Optional[Sequence[str]] = None,
+        start_period: Optional[str] = IMF_DEFAULT_PARAMS["startPeriod"],
         end_period: Optional[str] = None,
         extra_params: Optional[Dict[str, Any]] = None,
+        *,
+        frequency: Optional[str] = None,
     ) -> pd.DataFrame:
         """Fetch IMF data and return a wide DataFrame.
 
@@ -145,10 +167,16 @@ class ImfAnnualFetcher(BaseFetcher):
         ValueError
             If *concepts* or *ref_areas* are empty.
         """
+        if frequency is not None and frequency.upper() != "A":
+            raise ValueError("ImfAnnualFetcher supports annual ('A') data only.")
+        start_period = start_period or IMF_DEFAULT_PARAMS["startPeriod"]
         if not concepts:
             raise ValueError("'concepts' must not be empty.")
         if not ref_areas:
             raise ValueError("'ref_areas' must not be empty.")
+
+        self._query_provenance = []
+        self._query_errors = []
 
         ref_areas = (
             resolve_areas(ref_areas)
@@ -277,26 +305,60 @@ class ImfAnnualFetcher(BaseFetcher):
         # Shared helper: execute batched SDMX 3.0 REST calls
         # ----------------------------------------------------------------
         def _query_batched(
-            country_key: str, indicator_list: List[str]
+            country_key: str,
+            indicator_list: List[str],
+            target_areas: List[str],
+            provider_areas: List[str],
         ) -> List[Dict[str, Any]]:
             """Issue batched requests and return a flat list of row dicts."""
             rows: List[Dict[str, Any]] = []
             _BATCH_SIZE = IMF_BATCH_SIZE
-            for batch_start in range(0, len(indicator_list), _BATCH_SIZE):
+            total_batches = (len(indicator_list) + _BATCH_SIZE - 1) // _BATCH_SIZE
+            for batch_number, batch_start in enumerate(
+                range(0, len(indicator_list), _BATCH_SIZE), start=1
+            ):
                 batch = indicator_list[batch_start : batch_start + _BATCH_SIZE]
+                if self._progress_callback is not None:
+                    self._progress_callback(
+                        "IMF · Annual · "
+                        f"batch {batch_number}/{total_batches} · "
+                        f"{', '.join(batch)}"
+                    )
                 indicator_key = "+".join(batch)
                 key = f"{country_key}.{indicator_key}.{IMF_DEFAULT_FREQUENCY}"
                 url = (
                     f"{self._SDMX_BASE}/data/dataflow/"
                     f"{self._IMF_AGENCY}/{self._IMF_DATAFLOW}/+/{key}"
                 )
-                params: Dict[str, Any] = {}
+                params: Dict[str, Any] = {"startPeriod": start_period}
                 if end_period:
                     params["endPeriod"] = end_period
 
+                batch_errors: Dict[str, Any] = {
+                    "source": self.source_name,
+                    "dataset": IMF_DATASET_ID,
+                    "concepts": list(batch),
+                    "areas": list(target_areas),
+                    "provider_areas": list(provider_areas),
+                    "request_key": key,
+                    "request_url": url,
+                    "params": dict(params),
+                    "frequency": "A",
+                    "status": "error",
+                }
+
                 logger.debug("SDMX IMF fetch: %s params=%s", url, params)
                 try:
-                    resp = requests.get(url, params=params, timeout=120)
+                    resp = rate_limited_get(
+                        requests,
+                        "imf",
+                        url,
+                        params=params,
+                        timeout=120,
+                        min_interval=5.0,
+                        retries=3,
+                        logger_override=logger,
+                    )
                     resp.raise_for_status()
                 except Exception as exc:  # noqa: BLE001
                     logger.error(
@@ -305,10 +367,11 @@ class ImfAnnualFetcher(BaseFetcher):
                         getattr(getattr(exc, "response", None), "status_code", "?"),
                         exc,
                     )
+                    self._query_errors.append({**batch_errors, "error": str(exc)})
                     continue
                 try:
                     payload = resp.json()
-                except Exception:
+                except Exception as exc:  # noqa: BLE001
                     logger.error(
                         "SDMX IMF: response is not JSON for batch %s "
                         "(Content-Type=%s, first 200 chars: %r)",
@@ -316,29 +379,66 @@ class ImfAnnualFetcher(BaseFetcher):
                         resp.headers.get("Content-Type", "?"),
                         resp.text[:200],
                     )
+                    self._query_errors.append(
+                        {**batch_errors, "error": f"Invalid JSON response: {exc}"}
+                    )
                     continue
 
+                if not isinstance(payload, dict):
+                    self._query_errors.append(
+                        {
+                            **batch_errors,
+                            "error": "Response JSON root is not an object.",
+                        }
+                    )
+                    continue
                 data_node = payload.get("data", payload)
+                if not isinstance(data_node, dict):
+                    self._query_errors.append(
+                        {
+                            **batch_errors,
+                            "error": "Response data node is not an object.",
+                        }
+                    )
+                    continue
                 datasets = data_node.get("dataSets", [])
                 structures = data_node.get("structures") or (
                     [payload.get("structure")] if payload.get("structure") else []
                 )
-                if not datasets or not structures:
-                    logger.warning("SDMX IMF: empty response for batch %s", batch)
+                if not datasets:
+                    self._query_provenance.append(
+                        {
+                            **batch_errors,
+                            "request_url": getattr(resp, "url", url),
+                            "response_date": getattr(resp, "headers", {}).get("Date"),
+                            "status": "no_data",
+                        }
+                    )
+                    continue
+                if not structures:
+                    self._query_errors.append(
+                        {
+                            **batch_errors,
+                            "error": "Response has dataSets but no SDMX structure.",
+                        }
+                    )
                     continue
 
                 struct = structures[0]
                 if not isinstance(struct, dict):
-                    logger.warning(
-                        "SDMX IMF: unexpected structure type for batch %s", batch
+                    self._query_errors.append(
+                        {**batch_errors, "error": "Unexpected SDMX structure type."}
                     )
                     continue
                 dims = struct.get("dimensions", {})
                 series_dims = dims.get("series", [])
                 obs_dims = dims.get("observation", [])
                 if len(series_dims) < 2 or not obs_dims:
-                    logger.warning(
-                        "SDMX IMF: unexpected dimension structure for batch %s", batch
+                    self._query_errors.append(
+                        {
+                            **batch_errors,
+                            "error": "Unexpected SDMX dimension structure.",
+                        }
                     )
                     continue
 
@@ -346,6 +446,7 @@ class ImfAnnualFetcher(BaseFetcher):
                 indicator_values = series_dims[1].get("values", [])
                 time_values = obs_dims[0].get("values", [])  # {"value": "1980"}
 
+                batch_rows: List[Dict[str, Any]] = []
                 for series_key, series_data in datasets[0].get("series", {}).items():
                     try:
                         parts = series_key.split(":")
@@ -372,7 +473,7 @@ class ImfAnnualFetcher(BaseFetcher):
                             continue
                         if end_period and yr > int(end_period):
                             continue
-                        rows.append(
+                        batch_rows.append(
                             {
                                 "_iso3": iso3,
                                 "CONCEPT": indicator,
@@ -381,6 +482,16 @@ class ImfAnnualFetcher(BaseFetcher):
                                 "is_forecast": yr >= _projection_start,
                             }
                         )
+                rows.extend(batch_rows)
+                self._query_provenance.append(
+                    {
+                        **batch_errors,
+                        "request_url": getattr(resp, "url", url),
+                        "response_date": getattr(resp, "headers", {}).get("Date"),
+                        "status": "success" if batch_rows else "no_data",
+                        "returned_rows": len(batch_rows),
+                    }
+                )
             return rows
 
         # ----------------------------------------------------------------
@@ -389,7 +500,13 @@ class ImfAnnualFetcher(BaseFetcher):
         all_rows: List[Dict[str, Any]] = []
         if country_concepts and iso3_map:
             country_key = "+".join(iso3_map.keys())
-            raw = _query_batched(country_key, country_concepts)
+            country_areas = list(iso3_map.values())
+            raw = _query_batched(
+                country_key,
+                country_concepts,
+                target_areas=country_areas,
+                provider_areas=list(iso3_map),
+            )
             for r in raw:
                 iso3 = r.pop("_iso3")
                 r["REF_AREA"] = iso3_map.get(iso3, iso3)
@@ -399,7 +516,12 @@ class ImfAnnualFetcher(BaseFetcher):
         # Fetch global indicators (G001) and broadcast to all countries
         # ----------------------------------------------------------------
         if global_concepts:
-            global_rows = _query_batched("G001", global_concepts)
+            global_rows = _query_batched(
+                "G001",
+                global_concepts,
+                target_areas=list(iso3_map.values()),
+                provider_areas=["G001"],
+            )
             # Drop _iso3 (will be "G001"); broadcast value to every country.
             ref_area_list = [iso3_map[i] for i in iso3_map]  # iso2 list
             for r in global_rows:
@@ -408,8 +530,8 @@ class ImfAnnualFetcher(BaseFetcher):
                     all_rows.append({**r, "REF_AREA": ref_area})
 
         if not all_rows:
-            logger.warning(
-                "SDMX IMF returned no rows for concepts=%s, ref_areas=%s.",
+            logger.info(
+                "SDMX IMF returned no observations for concepts=%s, ref_areas=%s.",
                 concepts,
                 ref_areas,
             )

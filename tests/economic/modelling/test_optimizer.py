@@ -9,10 +9,10 @@ from sklearn.cross_decomposition import PLSRegression
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import RobustScaler, StandardScaler
 
-from macropy.data import PanelBuilder
 from macropy.analysis.modelling import ModelOptimizer, OptimizationResult
 from macropy.analysis.transformation import FeatureMatrixPreparer
-from tests.economic.data.conftest import make_tidy_df
+from macropy.data import PanelBuilder
+from tests.economic._economic_helpers import make_tidy_df
 
 # ======================================================================
 # Fixtures

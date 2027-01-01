@@ -8,9 +8,7 @@ from typing import Any
 import pandas as pd
 
 from macropy.analysis.economic.frequency import infer_panel_frequency, period_distance
-from macropy.config.data.config_sources import (
-    release_lags as configured_release_lags,
-)
+from macropy.config.data.config_sources import release_lags as configured_release_lags
 from macropy.data.core.periods import normalise_period
 
 __all__ = ["apply_release_lags", "availability_report"]

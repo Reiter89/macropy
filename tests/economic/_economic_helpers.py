@@ -25,6 +25,28 @@ DEFAULT_START: str = "2000"
 EXPECTED_COLUMNS: List[str] = ["REF_AREA", "TIME_PERIOD", "is_forecast"]
 
 
+def make_tidy_df(
+    countries=("US", "DE"),
+    years=(2010, 2011, 2012),
+    concepts=("NGDP_RPCH", "PCPIPCH"),
+) -> pd.DataFrame:
+    """Return tidy synthetic observations for panel and model tests."""
+    rows = []
+    for country in countries:
+        for year in years:
+            for concept in concepts:
+                rows.append(
+                    {
+                        "REF_AREA": country,
+                        "TIME_PERIOD": year,
+                        "CONCEPT": concept,
+                        "value": float(len(rows) + 1),
+                        "concept_label": concept,
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
 # ---------------------------------------------------------------------------
 # Mock-message factory
 # ---------------------------------------------------------------------------

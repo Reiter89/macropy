@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from macropy.analysis.suggestion.suggestion_result import CycleSignalSet
-from macropy.config.data.fetchers.oecd.config_oecd import get_coverage_tier
+from macropy.config.data.fetchers.oecd.config_oecd_areas import get_coverage_tier
 
 logger = logging.getLogger(__name__)
 

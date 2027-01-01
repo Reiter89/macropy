@@ -27,7 +27,7 @@
 8. **OECD DF_FINMARK interest rates** — long-term government bond yield
    (``IRLT`` → ``GOV_BOND_YIELD_LT``) and money market rate (``IR3TIB`` →
    ``MONEY_MARKET_RATE``) from the OECD DF_FINMARK SDMX dataset, via
-   :class:`~macropy.data.OecdFetcher`.  Non-OECD countries
+   :class:`~macropy.data.OecdAnnualFetcher`.  Non-OECD countries
    receive real yields from the configured DataMapper supplement
    (``rltir`` → ``REAL_YIELD_LT``).
    These series unlock ``YIELD_CURVE_SLOPE``, ``REAL_YIELD_LT``, and
@@ -70,9 +70,9 @@ from macropy.data.core.contracts import (
 )
 from macropy.data.fetchers.bis.fetcher_bis import BisFetcher
 from macropy.data.fetchers.imf.fetcher_imf_annual import ImfAnnualFetcher
-from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
-from macropy.data.storage.cache import LocalCache
+from macropy.data.fetchers.oecd.fetcher_oecd_annual import OecdAnnualFetcher
 from macropy.data.orchestration.enricher import PanelEnricher
+from macropy.data.storage.cache import LocalCache
 
 __all__ = ["AnnualFetcher"]
 
@@ -142,7 +142,7 @@ class AnnualFetcher:
 
         self._imf_fetcher = ImfAnnualFetcher()
         self._bis_fetcher = BisFetcher(timeout=timeout, retry=retry)
-        self._oecd_fetcher = OecdFetcher(timeout=timeout, retry=retry)
+        self._oecd_fetcher = OecdAnnualFetcher(timeout=timeout, retry=retry)
         self._fetchers: Dict[str, BaseFetcher] = {
             self._imf_fetcher.source_name: self._imf_fetcher,
             self._bis_fetcher.source_name: self._bis_fetcher,
@@ -298,14 +298,14 @@ class AnnualFetcher:
             SourceStatus.from_panel(
                 "IMF",
                 panels["IMF"],
-                dataset=_ANNUAL_SOURCES["IMF"].dataset_id,
+                dataset=_ANNUAL_SOURCES["IMF"].dataset_id or "",
                 requested_concepts=self._ds.indicators,
                 requested_countries=areas,
             ),
             SourceStatus.from_panel(
                 "BIS",
                 panels["BIS"],
-                dataset=_ANNUAL_SOURCES["BIS"].dataset_id,
+                dataset=_ANNUAL_SOURCES["BIS"].dataset_id or "",
                 state="skipped" if self._skip_bis else None,
                 message="Disabled by skip_bis." if self._skip_bis else "",
                 requested_concepts=_BIS_CONCEPTS,
@@ -314,7 +314,7 @@ class AnnualFetcher:
             SourceStatus.from_panel(
                 "OECD",
                 panels["OECD"],
-                dataset=_ANNUAL_SOURCES["OECD"].dataset_id,
+                dataset=_ANNUAL_SOURCES["OECD"].dataset_id or "",
                 state="skipped" if self._skip_bis or self._skip_oecd else None,
                 message=(
                     "Disabled by source selection."
@@ -424,19 +424,25 @@ class AnnualFetcher:
             )
 
         cache = self._cache
-        cache_args = {
-            "source_name": fetcher.source_name,
-            "ref_areas": ref_areas,
-            "concepts": concepts,
-            "start_period": start_period,
-            "end_period": end_period,
-            "frequency": "A",
-        }
-        if not refresh_cache and cache.exists_source(**cache_args):
+        if not refresh_cache and cache.exists_source(
+            source_name=fetcher.source_name,
+            ref_areas=ref_areas,
+            concepts=concepts,
+            start_period=start_period,
+            end_period=end_period,
+            frequency="A",
+        ):
             logger.info(
                 "AnnualFetcher: loaded %s source panel from cache.", fetcher.source_name
             )
-            return cache.load_source(**cache_args)
+            return cache.load_source(
+                source_name=fetcher.source_name,
+                ref_areas=ref_areas,
+                concepts=concepts,
+                start_period=start_period,
+                end_period=end_period,
+                frequency="A",
+            )
 
         if getattr(cache, "read_only", False):
             raise FileNotFoundError(
@@ -451,7 +457,15 @@ class AnnualFetcher:
             end_period=end_period,
         )
         if not panel.empty:
-            cache.save_source(panel, **cache_args)
+            cache.save_source(
+                panel,
+                source_name=fetcher.source_name,
+                ref_areas=ref_areas,
+                concepts=concepts,
+                start_period=start_period,
+                end_period=end_period,
+                frequency="A",
+            )
         return panel
 
     # ------------------------------------------------------------------

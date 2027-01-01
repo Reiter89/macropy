@@ -18,6 +18,11 @@ from macropy.analysis.evaluation import (
 from macropy.analysis.modelling.forecasting import VARForecast
 from macropy.analysis.modelling.supervised import PanelReg
 from macropy.analysis.suggestion import CycleSuggestionEngine, SyntheticFCI
+from macropy.app.area_selectors import (
+    country_multiselect,
+    country_selectbox,
+    group_selectbox,
+)
 from macropy.config.analysis.config_regions import ETF_REGION_MEMBERS
 from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.data import (
@@ -53,7 +58,9 @@ def render_forecast_comparison(cache: Any) -> None:
         "annual and quarterly targets."
     )
     with st.form("forecast_comparison_request"):
-        countries_text = st.text_input("Countries", "US,DE,JP")
+        countries = country_multiselect(
+            "Countries", default=("US", "DE", "JP"), key="forecast_countries"
+        )
         start_year = st.number_input(
             "Start year", min_value=1950, max_value=2100, value=2000
         )
@@ -61,7 +68,8 @@ def render_forecast_comparison(cache: Any) -> None:
         run = st.form_submit_button("Run forecast comparison")
     if run:
         try:
-            countries = _parse_codes(countries_text)
+            if not countries:
+                raise ValueError("Select at least one country.")
             annual_request = AnnualDataRequest(
                 groups=countries,
                 indicators=("NGDP_RPCH", "PCPIPCH", "LUR"),
@@ -189,9 +197,11 @@ def render_econometric_research(cache: Any) -> None:
         "and VAR diagnostics. Advanced PMG, GMM, and VECM sections remain opt-in."
     )
     with st.form("econometric_research_request"):
-        group = st.text_input("Country group", "G7")
-        focus_country = (
-            st.text_input("Focus country", "US", max_chars=2).strip().upper()
+        group = group_selectbox(
+            "Country group", default="G7", key="research_country_group"
+        )
+        focus_country = country_selectbox(
+            "Focus country", group=group, default="US", key="research_focus_country"
         )
         start_year = st.number_input(
             "Start year", min_value=1950, max_value=2100, value=1980
@@ -329,9 +339,11 @@ def render_macro_allocation(cache: Any) -> None:
     """Run the notebook's synthetic-FCI and cycle-suggestion workflow."""
     st.subheader("Macro scenario allocation")
     with st.form("macro_allocation_request"):
-        group = st.text_input("Country group", "G7")
-        focus_country = (
-            st.text_input("Focus country", "US", max_chars=2).strip().upper()
+        group = group_selectbox(
+            "Country group", default="G7", key="allocation_country_group"
+        )
+        focus_country = country_selectbox(
+            "Focus country", group=group, default="US", key="allocation_focus_country"
         )
         start_year = st.number_input(
             "Start year", min_value=1950, max_value=2100, value=1980
@@ -439,8 +451,14 @@ def render_investment_decision(cache: Any) -> None:
     st.subheader("Traceable investment decision")
     region_options = list(ETF_REGION_MEMBERS)
     with st.form("investment_decision_request"):
-        group = st.text_input("Country group", "G7")
-        countries_text = st.text_input("Decision countries", "US,CA,DE,FR,GB,JP,IT")
+        group = group_selectbox(
+            "Country group", default="G7", key="investment_country_group"
+        )
+        countries = country_multiselect(
+            "Decision countries",
+            default=("US", "CA", "DE", "FR", "GB", "JP", "IT"),
+            key="investment_countries",
+        )
         regions = st.multiselect(
             "Decision regions",
             region_options,
@@ -453,7 +471,8 @@ def render_investment_decision(cache: Any) -> None:
         run = st.form_submit_button("Build investment decision")
     if run:
         try:
-            countries = _parse_codes(countries_text)
+            if not countries:
+                raise ValueError("Select at least one country for the decision.")
             request = AnnualDataRequest(
                 groups=group,
                 start=str(start_year),
@@ -538,12 +557,3 @@ def render_investment_decision(cache: Any) -> None:
         st.dataframe(decision.report.ranked_region_sectors().head(20), width="stretch")
     st.markdown("#### Decision readiness")
     st.dataframe(decision.report.readiness, width="stretch")
-
-
-def _parse_codes(value: str) -> tuple[str, ...]:
-    codes = tuple(
-        dict.fromkeys(code.strip().upper() for code in value.split(",") if code.strip())
-    )
-    if not codes:
-        raise ValueError("Enter at least one country or country group.")
-    return codes

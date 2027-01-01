@@ -9,8 +9,8 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
-import pandas_datareader.data as web
-from pandas_datareader import get_data_fred
+import pandas_datareader.data as web  # type: ignore[import-untyped]
+from pandas_datareader import get_data_fred  # type: ignore[import-untyped]
 
 from .base import BaseDataScraper
 from .interfaces import ScraperRequest, ScraperResponse

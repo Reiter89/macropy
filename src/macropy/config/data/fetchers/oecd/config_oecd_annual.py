@@ -1,0 +1,19 @@
+"""Annual OECD source configuration."""
+
+from macropy.config.data.fetchers.oecd.config_oecd_common import (
+    DATAMAPPER_BASE_URL,
+    DATAMAPPER_RLTIR_URL,
+    DATAMAPPER_SUPPLEMENT_CONFIG,
+    OECD_ANNUAL_SOURCE_CONFIG,
+    OECD_DEFAULT_MEASURES,
+    OECD_RATE_KEY_SUFFIX,
+)
+
+__all__ = [
+    "DATAMAPPER_BASE_URL",
+    "DATAMAPPER_RLTIR_URL",
+    "DATAMAPPER_SUPPLEMENT_CONFIG",
+    "OECD_ANNUAL_SOURCE_CONFIG",
+    "OECD_DEFAULT_MEASURES",
+    "OECD_RATE_KEY_SUFFIX",
+]

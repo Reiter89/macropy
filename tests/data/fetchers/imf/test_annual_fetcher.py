@@ -20,8 +20,7 @@ from macropy.config.data.fetchers.imf.config_imf_annual import (
     IMF_SOURCE_ID,
 )
 from macropy.data import ImfAnnualFetcher
-
-from .._economic_helpers import (
+from tests.economic._economic_helpers import (
     DEFAULT_CONCEPTS,
     DEFAULT_COUNTRIES,
 )

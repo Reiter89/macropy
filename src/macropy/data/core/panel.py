@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from logging import getLogger as setup_logger
-from typing import List, Optional, Union
+from typing import List, Optional, Union, cast
 
 import pandas as pd
 
@@ -126,8 +126,8 @@ class PanelStore:
         return list(self._panel.columns)
 
     @property
-    def projection_cutoff(self) -> int:
-        """Last year classified as a historical actual (years beyond this are projections)."""
+    def projection_cutoff(self) -> int | pd.Period:
+        """Last period classified as a historical actual."""
         return self._projection_cutoff
 
     @property
@@ -176,7 +176,7 @@ class PanelStore:
             raise KeyError(
                 f"Country '{code}' not found in panel. Available: {self.countries[:10]}…"
             )
-        return self._panel.loc[code]
+        return cast(pd.DataFrame, self._panel.loc[code])
 
     def group(self, codes: Union[List[str], str]) -> pd.DataFrame:
         """Sub-panel for a list of countries or a named group.
@@ -249,7 +249,7 @@ class PanelStore:
             raise KeyError(
                 f"Year {year} not in panel. Available range: {self.years[0]}–{self.years[-1]}"
             )
-        return self._panel.xs(year, level=1)
+        return cast(pd.DataFrame, self._panel.xs(year, level=1))
 
     def indicator(self, concept: str) -> pd.DataFrame:
         """All countries and years for a single indicator.

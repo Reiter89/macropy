@@ -8,16 +8,16 @@ from typing import Any, Dict
 import pandas as pd
 
 from macropy.analysis.transformation.quarterly import QuarterlyDerivedIndicators
-from macropy.config.data.fetchers.imf.config_imf_quarterly import (
-    IMF_QUARTERLY_DEFAULT_CONCEPTS,
-    IMF_QUARTERLY_SERIES,
-)
 from macropy.config.analysis.config_profiles import feature_profile
+from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.config.data.config_sources import (
     release_lags,
     source_configs,
 )
-from macropy.config.data.config_group_helpers import resolve_areas
+from macropy.config.data.fetchers.imf.config_imf_quarterly import (
+    IMF_QUARTERLY_DEFAULT_CONCEPTS,
+    IMF_QUARTERLY_SERIES,
+)
 from macropy.data.core.availability import apply_release_lags, availability_report
 from macropy.data.core.builder import PanelBuilder
 from macropy.data.core.contracts import (
@@ -36,7 +36,7 @@ from macropy.data.core.quality import (
 )
 from macropy.data.fetchers.bis.fetcher_bis import BisFetcher
 from macropy.data.fetchers.imf.fetcher_imf_quarterly import ImfQuarterlyFetcher
-from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd_quarterly import OecdQuarterlyFetcher
 from macropy.data.storage.cache import LocalCache
 
 __all__ = ["QuarterlyFetcher"]
@@ -59,7 +59,7 @@ DEFAULT_QUARTERLY_CONFIG: Dict[str, Any] = {
 
 
 class QuarterlyFetcher:
-    """Build a quarterly IMF topical panel enriched with native BIS data."""
+    """Build a quarterly IMF and OECD panel, with BIS opt-in."""
 
     def __init__(
         self,
@@ -67,11 +67,12 @@ class QuarterlyFetcher:
         *,
         timeout: int = 120,
         retry: int = 2,
-        skip_bis: bool = False,
+        skip_bis: bool = True,
         skip_oecd: bool = False,
         auto_run: bool = True,
         cache: LocalCache | None = None,
     ) -> None:
+        """Create a quarterly workflow; BIS is skipped unless explicitly enabled."""
         self._request = QuarterlyDataRequest.from_value(config)
         self._config = {**DEFAULT_QUARTERLY_CONFIG, **self._request.to_config()}
         self._skip_bis = skip_bis
@@ -80,7 +81,7 @@ class QuarterlyFetcher:
         self._source_configs = dict(_QUARTERLY_SOURCES)
         self._imf_fetcher = ImfQuarterlyFetcher(timeout=timeout)
         self._bis_fetcher = BisFetcher(timeout=timeout, retry=retry)
-        self._oecd_fetcher = OecdFetcher(timeout=timeout, retry=retry)
+        self._oecd_fetcher = OecdQuarterlyFetcher(timeout=timeout, retry=retry)
         self._has_run = False
         if auto_run:
             self.run()
@@ -314,7 +315,7 @@ class QuarterlyFetcher:
             SourceStatus.from_panel(
                 "IMF_QUARTERLY",
                 panels["IMF_QUARTERLY"],
-                dataset=imf_datasets,
+                dataset=str(imf_datasets or ""),
                 retrieved_at=self._imf_fetcher.retrieved_at,
                 requested_concepts=imf_concepts,
                 requested_countries=areas,
@@ -323,7 +324,7 @@ class QuarterlyFetcher:
             SourceStatus.from_panel(
                 "BIS",
                 panels["BIS"],
-                dataset=_QUARTERLY_SOURCES["BIS"].dataset_id,
+                dataset=_QUARTERLY_SOURCES["BIS"].dataset_id or "",
                 state="skipped" if self._skip_bis else None,
                 message="Disabled by skip_bis." if self._skip_bis else "",
                 requested_concepts=_BIS_CONCEPTS,
@@ -333,7 +334,7 @@ class QuarterlyFetcher:
             SourceStatus.from_panel(
                 "OECD",
                 panels["OECD"],
-                dataset=_QUARTERLY_SOURCES["OECD"].dataset_id,
+                dataset=_QUARTERLY_SOURCES["OECD"].dataset_id or "",
                 state="skipped" if self._skip_oecd else None,
                 message="Disabled by skip_oecd." if self._skip_oecd else "",
                 requested_concepts=_OECD_CONCEPTS,

@@ -1,0 +1,737 @@
+area,provider_area,frequency,measure,label,availability
+US,USA,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+US,USA,Q,B1GQ_Q,"Gross domestic product, volume",available
+US,USA,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+US,USA,Q,BCICP,Composite business confidence,available
+US,USA,Q,BU,Business situation,not_available
+US,USA,Q,CA,Current account balance,not_available
+US,USA,Q,CA_GDP,Current account balance as percentage of GDP,available
+US,USA,Q,CC,Nominal exchange rates,not_available
+US,USA,Q,CCICP,Composite consumer confidence,not_available
+US,USA,Q,CCRE,Real effective exchange rates - CPI based,not_available
+US,USA,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+US,USA,Q,CP,Consumer prices,available
+US,USA,Q,CURT,Rate of capacity utilisation,not_available
+US,USA,Q,DE,Demand evolution,not_available
+US,USA,Q,EM,Employment,not_available
+US,USA,Q,EMP,Employment,available
+US,USA,Q,ES,Economic situation,not_available
+US,USA,Q,EX,Merchandise exports,available
+US,USA,Q,FG,Finished goods stocks,not_available
+US,USA,Q,H_EARN,Hourly earnings,available
+US,USA,Q,IM,Merchandise imports,available
+US,USA,Q,IN,Consumer prices,not_available
+US,USA,Q,IR3TIB,Short-term interest rates,available
+US,USA,Q,IRLT,Long-term interest rates,available
+US,USA,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+US,USA,Q,LI,Composite leading indicator (CLI),not_available
+US,USA,Q,OB,Order books,not_available
+US,USA,Q,OD,Order intentions or demand,not_available
+US,USA,Q,OI,Orders inflow,not_available
+US,USA,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+US,USA,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+US,USA,Q,P51G_Q,"Gross fixed capital formation, volume",available
+US,USA,Q,P6_Q,"Exports of goods and services, volume",available
+US,USA,Q,P7_Q,"Imports of goods and services, volume",available
+US,USA,Q,PP,Producer prices,available
+US,USA,Q,PR,Production,not_available
+US,USA,Q,PRVM,Production volume,available
+US,USA,Q,RM,Raw material stocks,not_available
+US,USA,Q,RS,Reference series (GDP),not_available
+US,USA,Q,SHARE,Share prices,available
+US,USA,Q,SP,Selling prices,not_available
+US,USA,Q,ULC,Unit labour cost,available
+US,USA,Q,UNEMP,Unemployment,available
+US,USA,Q,VS,Volume of stocks,not_available
+US,USA,Q,WSDW,Construction work started on dwellings,not_available
+US,USA,Q,XR,Export order books or demand,not_available
+US,USA,M,B1GQ_D,"Gross domestic product, deflator",not_available
+US,USA,M,B1GQ_Q,"Gross domestic product, volume",not_available
+US,USA,M,B1GQ_V,"Gross domestic product, current prices",not_available
+US,USA,M,BCICP,Composite business confidence,available
+US,USA,M,BU,Business situation,not_available
+US,USA,M,CA,Current account balance,not_available
+US,USA,M,CA_GDP,Current account balance as percentage of GDP,not_available
+US,USA,M,CC,Nominal exchange rates,not_available
+US,USA,M,CCICP,Composite consumer confidence,available
+US,USA,M,CCRE,Real effective exchange rates - CPI based,not_available
+US,USA,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+US,USA,M,CP,Consumer prices,available
+US,USA,M,CURT,Rate of capacity utilisation,not_available
+US,USA,M,DE,Demand evolution,not_available
+US,USA,M,EM,Employment,not_available
+US,USA,M,EMP,Employment,available
+US,USA,M,ES,Economic situation,not_available
+US,USA,M,EX,Merchandise exports,available
+US,USA,M,FG,Finished goods stocks,not_available
+US,USA,M,H_EARN,Hourly earnings,available
+US,USA,M,IM,Merchandise imports,available
+US,USA,M,IN,Consumer prices,not_available
+US,USA,M,IR3TIB,Short-term interest rates,available
+US,USA,M,IRLT,Long-term interest rates,available
+US,USA,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+US,USA,M,LI,Composite leading indicator (CLI),available
+US,USA,M,OB,Order books,not_available
+US,USA,M,OD,Order intentions or demand,not_available
+US,USA,M,OI,Orders inflow,not_available
+US,USA,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+US,USA,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+US,USA,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+US,USA,M,P6_Q,"Exports of goods and services, volume",not_available
+US,USA,M,P7_Q,"Imports of goods and services, volume",not_available
+US,USA,M,PP,Producer prices,available
+US,USA,M,PR,Production,not_available
+US,USA,M,PRVM,Production volume,available
+US,USA,M,RM,Raw material stocks,not_available
+US,USA,M,RS,Reference series (GDP),available
+US,USA,M,SHARE,Share prices,available
+US,USA,M,SP,Selling prices,not_available
+US,USA,M,ULC,Unit labour cost,not_available
+US,USA,M,UNEMP,Unemployment,available
+US,USA,M,VS,Volume of stocks,not_available
+US,USA,M,WSDW,Construction work started on dwellings,not_available
+US,USA,M,XR,Export order books or demand,not_available
+DE,DEU,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+DE,DEU,Q,B1GQ_Q,"Gross domestic product, volume",available
+DE,DEU,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+DE,DEU,Q,BCICP,Composite business confidence,not_available
+DE,DEU,Q,BU,Business situation,not_available
+DE,DEU,Q,CA,Current account balance,not_available
+DE,DEU,Q,CA_GDP,Current account balance as percentage of GDP,available
+DE,DEU,Q,CC,Nominal exchange rates,available
+DE,DEU,Q,CCICP,Composite consumer confidence,not_available
+DE,DEU,Q,CCRE,Real effective exchange rates - CPI based,not_available
+DE,DEU,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+DE,DEU,Q,CP,Consumer prices,available
+DE,DEU,Q,CURT,Rate of capacity utilisation,not_available
+DE,DEU,Q,DE,Demand evolution,not_available
+DE,DEU,Q,EM,Employment,not_available
+DE,DEU,Q,EMP,Employment,available
+DE,DEU,Q,ES,Economic situation,not_available
+DE,DEU,Q,EX,Merchandise exports,available
+DE,DEU,Q,FG,Finished goods stocks,not_available
+DE,DEU,Q,H_EARN,Hourly earnings,available
+DE,DEU,Q,IM,Merchandise imports,available
+DE,DEU,Q,IN,Consumer prices,not_available
+DE,DEU,Q,IR3TIB,Short-term interest rates,available
+DE,DEU,Q,IRLT,Long-term interest rates,available
+DE,DEU,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+DE,DEU,Q,LI,Composite leading indicator (CLI),not_available
+DE,DEU,Q,OB,Order books,not_available
+DE,DEU,Q,OD,Order intentions or demand,not_available
+DE,DEU,Q,OI,Orders inflow,not_available
+DE,DEU,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+DE,DEU,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+DE,DEU,Q,P51G_Q,"Gross fixed capital formation, volume",available
+DE,DEU,Q,P6_Q,"Exports of goods and services, volume",available
+DE,DEU,Q,P7_Q,"Imports of goods and services, volume",available
+DE,DEU,Q,PP,Producer prices,available
+DE,DEU,Q,PR,Production,not_available
+DE,DEU,Q,PRVM,Production volume,available
+DE,DEU,Q,RM,Raw material stocks,not_available
+DE,DEU,Q,RS,Reference series (GDP),not_available
+DE,DEU,Q,SHARE,Share prices,available
+DE,DEU,Q,SP,Selling prices,not_available
+DE,DEU,Q,ULC,Unit labour cost,available
+DE,DEU,Q,UNEMP,Unemployment,available
+DE,DEU,Q,VS,Volume of stocks,not_available
+DE,DEU,Q,WSDW,Construction work started on dwellings,not_available
+DE,DEU,Q,XR,Export order books or demand,not_available
+DE,DEU,M,B1GQ_D,"Gross domestic product, deflator",not_available
+DE,DEU,M,B1GQ_Q,"Gross domestic product, volume",not_available
+DE,DEU,M,B1GQ_V,"Gross domestic product, current prices",not_available
+DE,DEU,M,BCICP,Composite business confidence,available
+DE,DEU,M,BU,Business situation,not_available
+DE,DEU,M,CA,Current account balance,not_available
+DE,DEU,M,CA_GDP,Current account balance as percentage of GDP,not_available
+DE,DEU,M,CC,Nominal exchange rates,available
+DE,DEU,M,CCICP,Composite consumer confidence,available
+DE,DEU,M,CCRE,Real effective exchange rates - CPI based,not_available
+DE,DEU,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+DE,DEU,M,CP,Consumer prices,available
+DE,DEU,M,CURT,Rate of capacity utilisation,not_available
+DE,DEU,M,DE,Demand evolution,not_available
+DE,DEU,M,EM,Employment,not_available
+DE,DEU,M,EMP,Employment,not_available
+DE,DEU,M,ES,Economic situation,not_available
+DE,DEU,M,EX,Merchandise exports,available
+DE,DEU,M,FG,Finished goods stocks,not_available
+DE,DEU,M,H_EARN,Hourly earnings,not_available
+DE,DEU,M,IM,Merchandise imports,available
+DE,DEU,M,IN,Consumer prices,not_available
+DE,DEU,M,IR3TIB,Short-term interest rates,available
+DE,DEU,M,IRLT,Long-term interest rates,available
+DE,DEU,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+DE,DEU,M,LI,Composite leading indicator (CLI),available
+DE,DEU,M,OB,Order books,not_available
+DE,DEU,M,OD,Order intentions or demand,not_available
+DE,DEU,M,OI,Orders inflow,not_available
+DE,DEU,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+DE,DEU,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+DE,DEU,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+DE,DEU,M,P6_Q,"Exports of goods and services, volume",not_available
+DE,DEU,M,P7_Q,"Imports of goods and services, volume",not_available
+DE,DEU,M,PP,Producer prices,available
+DE,DEU,M,PR,Production,not_available
+DE,DEU,M,PRVM,Production volume,available
+DE,DEU,M,RM,Raw material stocks,not_available
+DE,DEU,M,RS,Reference series (GDP),available
+DE,DEU,M,SHARE,Share prices,available
+DE,DEU,M,SP,Selling prices,not_available
+DE,DEU,M,ULC,Unit labour cost,not_available
+DE,DEU,M,UNEMP,Unemployment,available
+DE,DEU,M,VS,Volume of stocks,not_available
+DE,DEU,M,WSDW,Construction work started on dwellings,not_available
+DE,DEU,M,XR,Export order books or demand,not_available
+GB,GBR,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+GB,GBR,Q,B1GQ_Q,"Gross domestic product, volume",available
+GB,GBR,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+GB,GBR,Q,BCICP,Composite business confidence,available
+GB,GBR,Q,BU,Business situation,not_available
+GB,GBR,Q,CA,Current account balance,not_available
+GB,GBR,Q,CA_GDP,Current account balance as percentage of GDP,available
+GB,GBR,Q,CC,Nominal exchange rates,available
+GB,GBR,Q,CCICP,Composite consumer confidence,not_available
+GB,GBR,Q,CCRE,Real effective exchange rates - CPI based,not_available
+GB,GBR,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+GB,GBR,Q,CP,Consumer prices,available
+GB,GBR,Q,CURT,Rate of capacity utilisation,not_available
+GB,GBR,Q,DE,Demand evolution,not_available
+GB,GBR,Q,EM,Employment,not_available
+GB,GBR,Q,EMP,Employment,available
+GB,GBR,Q,ES,Economic situation,not_available
+GB,GBR,Q,EX,Merchandise exports,available
+GB,GBR,Q,FG,Finished goods stocks,not_available
+GB,GBR,Q,H_EARN,Hourly earnings,available
+GB,GBR,Q,IM,Merchandise imports,available
+GB,GBR,Q,IN,Consumer prices,not_available
+GB,GBR,Q,IR3TIB,Short-term interest rates,available
+GB,GBR,Q,IRLT,Long-term interest rates,available
+GB,GBR,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+GB,GBR,Q,LI,Composite leading indicator (CLI),not_available
+GB,GBR,Q,OB,Order books,not_available
+GB,GBR,Q,OD,Order intentions or demand,not_available
+GB,GBR,Q,OI,Orders inflow,not_available
+GB,GBR,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+GB,GBR,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+GB,GBR,Q,P51G_Q,"Gross fixed capital formation, volume",available
+GB,GBR,Q,P6_Q,"Exports of goods and services, volume",available
+GB,GBR,Q,P7_Q,"Imports of goods and services, volume",available
+GB,GBR,Q,PP,Producer prices,available
+GB,GBR,Q,PR,Production,not_available
+GB,GBR,Q,PRVM,Production volume,available
+GB,GBR,Q,RM,Raw material stocks,not_available
+GB,GBR,Q,RS,Reference series (GDP),not_available
+GB,GBR,Q,SHARE,Share prices,available
+GB,GBR,Q,SP,Selling prices,not_available
+GB,GBR,Q,ULC,Unit labour cost,available
+GB,GBR,Q,UNEMP,Unemployment,available
+GB,GBR,Q,VS,Volume of stocks,not_available
+GB,GBR,Q,WSDW,Construction work started on dwellings,not_available
+GB,GBR,Q,XR,Export order books or demand,not_available
+GB,GBR,M,B1GQ_D,"Gross domestic product, deflator",not_available
+GB,GBR,M,B1GQ_Q,"Gross domestic product, volume",not_available
+GB,GBR,M,B1GQ_V,"Gross domestic product, current prices",not_available
+GB,GBR,M,BCICP,Composite business confidence,available
+GB,GBR,M,BU,Business situation,not_available
+GB,GBR,M,CA,Current account balance,not_available
+GB,GBR,M,CA_GDP,Current account balance as percentage of GDP,not_available
+GB,GBR,M,CC,Nominal exchange rates,available
+GB,GBR,M,CCICP,Composite consumer confidence,available
+GB,GBR,M,CCRE,Real effective exchange rates - CPI based,not_available
+GB,GBR,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+GB,GBR,M,CP,Consumer prices,available
+GB,GBR,M,CURT,Rate of capacity utilisation,not_available
+GB,GBR,M,DE,Demand evolution,not_available
+GB,GBR,M,EM,Employment,not_available
+GB,GBR,M,EMP,Employment,not_available
+GB,GBR,M,ES,Economic situation,not_available
+GB,GBR,M,EX,Merchandise exports,available
+GB,GBR,M,FG,Finished goods stocks,not_available
+GB,GBR,M,H_EARN,Hourly earnings,available
+GB,GBR,M,IM,Merchandise imports,available
+GB,GBR,M,IN,Consumer prices,not_available
+GB,GBR,M,IR3TIB,Short-term interest rates,available
+GB,GBR,M,IRLT,Long-term interest rates,available
+GB,GBR,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+GB,GBR,M,LI,Composite leading indicator (CLI),available
+GB,GBR,M,OB,Order books,not_available
+GB,GBR,M,OD,Order intentions or demand,not_available
+GB,GBR,M,OI,Orders inflow,not_available
+GB,GBR,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+GB,GBR,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+GB,GBR,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+GB,GBR,M,P6_Q,"Exports of goods and services, volume",not_available
+GB,GBR,M,P7_Q,"Imports of goods and services, volume",not_available
+GB,GBR,M,PP,Producer prices,available
+GB,GBR,M,PR,Production,not_available
+GB,GBR,M,PRVM,Production volume,available
+GB,GBR,M,RM,Raw material stocks,not_available
+GB,GBR,M,RS,Reference series (GDP),available
+GB,GBR,M,SHARE,Share prices,available
+GB,GBR,M,SP,Selling prices,not_available
+GB,GBR,M,ULC,Unit labour cost,not_available
+GB,GBR,M,UNEMP,Unemployment,available
+GB,GBR,M,VS,Volume of stocks,not_available
+GB,GBR,M,WSDW,Construction work started on dwellings,not_available
+GB,GBR,M,XR,Export order books or demand,not_available
+CH,CHE,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+CH,CHE,Q,B1GQ_Q,"Gross domestic product, volume",available
+CH,CHE,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+CH,CHE,Q,BCICP,Composite business confidence,not_available
+CH,CHE,Q,BU,Business situation,not_available
+CH,CHE,Q,CA,Current account balance,not_available
+CH,CHE,Q,CA_GDP,Current account balance as percentage of GDP,available
+CH,CHE,Q,CC,Nominal exchange rates,available
+CH,CHE,Q,CCICP,Composite consumer confidence,available
+CH,CHE,Q,CCRE,Real effective exchange rates - CPI based,not_available
+CH,CHE,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+CH,CHE,Q,CP,Consumer prices,available
+CH,CHE,Q,CURT,Rate of capacity utilisation,not_available
+CH,CHE,Q,DE,Demand evolution,not_available
+CH,CHE,Q,EM,Employment,not_available
+CH,CHE,Q,EMP,Employment,available
+CH,CHE,Q,ES,Economic situation,not_available
+CH,CHE,Q,EX,Merchandise exports,available
+CH,CHE,Q,FG,Finished goods stocks,not_available
+CH,CHE,Q,H_EARN,Hourly earnings,not_available
+CH,CHE,Q,IM,Merchandise imports,available
+CH,CHE,Q,IN,Consumer prices,not_available
+CH,CHE,Q,IR3TIB,Short-term interest rates,available
+CH,CHE,Q,IRLT,Long-term interest rates,available
+CH,CHE,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+CH,CHE,Q,LI,Composite leading indicator (CLI),not_available
+CH,CHE,Q,OB,Order books,not_available
+CH,CHE,Q,OD,Order intentions or demand,not_available
+CH,CHE,Q,OI,Orders inflow,not_available
+CH,CHE,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+CH,CHE,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+CH,CHE,Q,P51G_Q,"Gross fixed capital formation, volume",available
+CH,CHE,Q,P6_Q,"Exports of goods and services, volume",available
+CH,CHE,Q,P7_Q,"Imports of goods and services, volume",available
+CH,CHE,Q,PP,Producer prices,available
+CH,CHE,Q,PR,Production,not_available
+CH,CHE,Q,PRVM,Production volume,available
+CH,CHE,Q,RM,Raw material stocks,not_available
+CH,CHE,Q,RS,Reference series (GDP),not_available
+CH,CHE,Q,SHARE,Share prices,available
+CH,CHE,Q,SP,Selling prices,not_available
+CH,CHE,Q,ULC,Unit labour cost,available
+CH,CHE,Q,UNEMP,Unemployment,available
+CH,CHE,Q,VS,Volume of stocks,not_available
+CH,CHE,Q,WSDW,Construction work started on dwellings,not_available
+CH,CHE,Q,XR,Export order books or demand,not_available
+CH,CHE,M,B1GQ_D,"Gross domestic product, deflator",not_available
+CH,CHE,M,B1GQ_Q,"Gross domestic product, volume",not_available
+CH,CHE,M,B1GQ_V,"Gross domestic product, current prices",not_available
+CH,CHE,M,BCICP,Composite business confidence,available
+CH,CHE,M,BU,Business situation,not_available
+CH,CHE,M,CA,Current account balance,not_available
+CH,CHE,M,CA_GDP,Current account balance as percentage of GDP,not_available
+CH,CHE,M,CC,Nominal exchange rates,available
+CH,CHE,M,CCICP,Composite consumer confidence,not_available
+CH,CHE,M,CCRE,Real effective exchange rates - CPI based,not_available
+CH,CHE,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+CH,CHE,M,CP,Consumer prices,available
+CH,CHE,M,CURT,Rate of capacity utilisation,not_available
+CH,CHE,M,DE,Demand evolution,not_available
+CH,CHE,M,EM,Employment,not_available
+CH,CHE,M,EMP,Employment,not_available
+CH,CHE,M,ES,Economic situation,not_available
+CH,CHE,M,EX,Merchandise exports,available
+CH,CHE,M,FG,Finished goods stocks,not_available
+CH,CHE,M,H_EARN,Hourly earnings,not_available
+CH,CHE,M,IM,Merchandise imports,available
+CH,CHE,M,IN,Consumer prices,not_available
+CH,CHE,M,IR3TIB,Short-term interest rates,available
+CH,CHE,M,IRLT,Long-term interest rates,available
+CH,CHE,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+CH,CHE,M,LI,Composite leading indicator (CLI),not_available
+CH,CHE,M,OB,Order books,not_available
+CH,CHE,M,OD,Order intentions or demand,not_available
+CH,CHE,M,OI,Orders inflow,not_available
+CH,CHE,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+CH,CHE,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+CH,CHE,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+CH,CHE,M,P6_Q,"Exports of goods and services, volume",not_available
+CH,CHE,M,P7_Q,"Imports of goods and services, volume",not_available
+CH,CHE,M,PP,Producer prices,available
+CH,CHE,M,PR,Production,not_available
+CH,CHE,M,PRVM,Production volume,available
+CH,CHE,M,RM,Raw material stocks,not_available
+CH,CHE,M,RS,Reference series (GDP),not_available
+CH,CHE,M,SHARE,Share prices,available
+CH,CHE,M,SP,Selling prices,not_available
+CH,CHE,M,ULC,Unit labour cost,not_available
+CH,CHE,M,UNEMP,Unemployment,not_available
+CH,CHE,M,VS,Volume of stocks,not_available
+CH,CHE,M,WSDW,Construction work started on dwellings,not_available
+CH,CHE,M,XR,Export order books or demand,not_available
+JP,JPN,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+JP,JPN,Q,B1GQ_Q,"Gross domestic product, volume",available
+JP,JPN,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+JP,JPN,Q,BCICP,Composite business confidence,available
+JP,JPN,Q,BU,Business situation,not_available
+JP,JPN,Q,CA,Current account balance,not_available
+JP,JPN,Q,CA_GDP,Current account balance as percentage of GDP,available
+JP,JPN,Q,CC,Nominal exchange rates,available
+JP,JPN,Q,CCICP,Composite consumer confidence,not_available
+JP,JPN,Q,CCRE,Real effective exchange rates - CPI based,not_available
+JP,JPN,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+JP,JPN,Q,CP,Consumer prices,available
+JP,JPN,Q,CURT,Rate of capacity utilisation,not_available
+JP,JPN,Q,DE,Demand evolution,not_available
+JP,JPN,Q,EM,Employment,not_available
+JP,JPN,Q,EMP,Employment,available
+JP,JPN,Q,ES,Economic situation,not_available
+JP,JPN,Q,EX,Merchandise exports,available
+JP,JPN,Q,FG,Finished goods stocks,not_available
+JP,JPN,Q,H_EARN,Hourly earnings,available
+JP,JPN,Q,IM,Merchandise imports,available
+JP,JPN,Q,IN,Consumer prices,not_available
+JP,JPN,Q,IR3TIB,Short-term interest rates,available
+JP,JPN,Q,IRLT,Long-term interest rates,available
+JP,JPN,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+JP,JPN,Q,LI,Composite leading indicator (CLI),not_available
+JP,JPN,Q,OB,Order books,not_available
+JP,JPN,Q,OD,Order intentions or demand,not_available
+JP,JPN,Q,OI,Orders inflow,not_available
+JP,JPN,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+JP,JPN,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+JP,JPN,Q,P51G_Q,"Gross fixed capital formation, volume",available
+JP,JPN,Q,P6_Q,"Exports of goods and services, volume",available
+JP,JPN,Q,P7_Q,"Imports of goods and services, volume",available
+JP,JPN,Q,PP,Producer prices,not_available
+JP,JPN,Q,PR,Production,not_available
+JP,JPN,Q,PRVM,Production volume,available
+JP,JPN,Q,RM,Raw material stocks,not_available
+JP,JPN,Q,RS,Reference series (GDP),not_available
+JP,JPN,Q,SHARE,Share prices,available
+JP,JPN,Q,SP,Selling prices,not_available
+JP,JPN,Q,ULC,Unit labour cost,available
+JP,JPN,Q,UNEMP,Unemployment,available
+JP,JPN,Q,VS,Volume of stocks,not_available
+JP,JPN,Q,WSDW,Construction work started on dwellings,not_available
+JP,JPN,Q,XR,Export order books or demand,not_available
+JP,JPN,M,B1GQ_D,"Gross domestic product, deflator",not_available
+JP,JPN,M,B1GQ_Q,"Gross domestic product, volume",not_available
+JP,JPN,M,B1GQ_V,"Gross domestic product, current prices",not_available
+JP,JPN,M,BCICP,Composite business confidence,not_available
+JP,JPN,M,BU,Business situation,not_available
+JP,JPN,M,CA,Current account balance,not_available
+JP,JPN,M,CA_GDP,Current account balance as percentage of GDP,not_available
+JP,JPN,M,CC,Nominal exchange rates,available
+JP,JPN,M,CCICP,Composite consumer confidence,available
+JP,JPN,M,CCRE,Real effective exchange rates - CPI based,not_available
+JP,JPN,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+JP,JPN,M,CP,Consumer prices,available
+JP,JPN,M,CURT,Rate of capacity utilisation,not_available
+JP,JPN,M,DE,Demand evolution,not_available
+JP,JPN,M,EM,Employment,not_available
+JP,JPN,M,EMP,Employment,available
+JP,JPN,M,ES,Economic situation,not_available
+JP,JPN,M,EX,Merchandise exports,available
+JP,JPN,M,FG,Finished goods stocks,not_available
+JP,JPN,M,H_EARN,Hourly earnings,available
+JP,JPN,M,IM,Merchandise imports,available
+JP,JPN,M,IN,Consumer prices,not_available
+JP,JPN,M,IR3TIB,Short-term interest rates,available
+JP,JPN,M,IRLT,Long-term interest rates,available
+JP,JPN,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+JP,JPN,M,LI,Composite leading indicator (CLI),available
+JP,JPN,M,OB,Order books,not_available
+JP,JPN,M,OD,Order intentions or demand,not_available
+JP,JPN,M,OI,Orders inflow,not_available
+JP,JPN,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+JP,JPN,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+JP,JPN,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+JP,JPN,M,P6_Q,"Exports of goods and services, volume",not_available
+JP,JPN,M,P7_Q,"Imports of goods and services, volume",not_available
+JP,JPN,M,PP,Producer prices,not_available
+JP,JPN,M,PR,Production,not_available
+JP,JPN,M,PRVM,Production volume,available
+JP,JPN,M,RM,Raw material stocks,not_available
+JP,JPN,M,RS,Reference series (GDP),available
+JP,JPN,M,SHARE,Share prices,available
+JP,JPN,M,SP,Selling prices,not_available
+JP,JPN,M,ULC,Unit labour cost,not_available
+JP,JPN,M,UNEMP,Unemployment,available
+JP,JPN,M,VS,Volume of stocks,not_available
+JP,JPN,M,WSDW,Construction work started on dwellings,not_available
+JP,JPN,M,XR,Export order books or demand,not_available
+CN,CHN,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+CN,CHN,Q,B1GQ_Q,"Gross domestic product, volume",available
+CN,CHN,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+CN,CHN,Q,BCICP,Composite business confidence,available
+CN,CHN,Q,BU,Business situation,not_available
+CN,CHN,Q,CA,Current account balance,not_available
+CN,CHN,Q,CA_GDP,Current account balance as percentage of GDP,available
+CN,CHN,Q,CC,Nominal exchange rates,available
+CN,CHN,Q,CCICP,Composite consumer confidence,not_available
+CN,CHN,Q,CCRE,Real effective exchange rates - CPI based,not_available
+CN,CHN,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+CN,CHN,Q,CP,Consumer prices,available
+CN,CHN,Q,CURT,Rate of capacity utilisation,not_available
+CN,CHN,Q,DE,Demand evolution,not_available
+CN,CHN,Q,EM,Employment,not_available
+CN,CHN,Q,EMP,Employment,not_available
+CN,CHN,Q,ES,Economic situation,not_available
+CN,CHN,Q,EX,Merchandise exports,available
+CN,CHN,Q,FG,Finished goods stocks,not_available
+CN,CHN,Q,H_EARN,Hourly earnings,not_available
+CN,CHN,Q,IM,Merchandise imports,available
+CN,CHN,Q,IN,Consumer prices,not_available
+CN,CHN,Q,IR3TIB,Short-term interest rates,available
+CN,CHN,Q,IRLT,Long-term interest rates,available
+CN,CHN,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+CN,CHN,Q,LI,Composite leading indicator (CLI),not_available
+CN,CHN,Q,OB,Order books,not_available
+CN,CHN,Q,OD,Order intentions or demand,not_available
+CN,CHN,Q,OI,Orders inflow,not_available
+CN,CHN,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+CN,CHN,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+CN,CHN,Q,P51G_Q,"Gross fixed capital formation, volume",not_available
+CN,CHN,Q,P6_Q,"Exports of goods and services, volume",not_available
+CN,CHN,Q,P7_Q,"Imports of goods and services, volume",not_available
+CN,CHN,Q,PP,Producer prices,not_available
+CN,CHN,Q,PR,Production,not_available
+CN,CHN,Q,PRVM,Production volume,available
+CN,CHN,Q,RM,Raw material stocks,not_available
+CN,CHN,Q,RS,Reference series (GDP),not_available
+CN,CHN,Q,SHARE,Share prices,available
+CN,CHN,Q,SP,Selling prices,not_available
+CN,CHN,Q,ULC,Unit labour cost,not_available
+CN,CHN,Q,UNEMP,Unemployment,not_available
+CN,CHN,Q,VS,Volume of stocks,not_available
+CN,CHN,Q,WSDW,Construction work started on dwellings,not_available
+CN,CHN,Q,XR,Export order books or demand,not_available
+CN,CHN,M,B1GQ_D,"Gross domestic product, deflator",not_available
+CN,CHN,M,B1GQ_Q,"Gross domestic product, volume",not_available
+CN,CHN,M,B1GQ_V,"Gross domestic product, current prices",not_available
+CN,CHN,M,BCICP,Composite business confidence,available
+CN,CHN,M,BU,Business situation,not_available
+CN,CHN,M,CA,Current account balance,not_available
+CN,CHN,M,CA_GDP,Current account balance as percentage of GDP,not_available
+CN,CHN,M,CC,Nominal exchange rates,available
+CN,CHN,M,CCICP,Composite consumer confidence,available
+CN,CHN,M,CCRE,Real effective exchange rates - CPI based,not_available
+CN,CHN,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+CN,CHN,M,CP,Consumer prices,available
+CN,CHN,M,CURT,Rate of capacity utilisation,not_available
+CN,CHN,M,DE,Demand evolution,not_available
+CN,CHN,M,EM,Employment,not_available
+CN,CHN,M,EMP,Employment,not_available
+CN,CHN,M,ES,Economic situation,not_available
+CN,CHN,M,EX,Merchandise exports,available
+CN,CHN,M,FG,Finished goods stocks,not_available
+CN,CHN,M,H_EARN,Hourly earnings,not_available
+CN,CHN,M,IM,Merchandise imports,available
+CN,CHN,M,IN,Consumer prices,not_available
+CN,CHN,M,IR3TIB,Short-term interest rates,available
+CN,CHN,M,IRLT,Long-term interest rates,available
+CN,CHN,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+CN,CHN,M,LI,Composite leading indicator (CLI),available
+CN,CHN,M,OB,Order books,not_available
+CN,CHN,M,OD,Order intentions or demand,not_available
+CN,CHN,M,OI,Orders inflow,not_available
+CN,CHN,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+CN,CHN,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+CN,CHN,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+CN,CHN,M,P6_Q,"Exports of goods and services, volume",not_available
+CN,CHN,M,P7_Q,"Imports of goods and services, volume",not_available
+CN,CHN,M,PP,Producer prices,not_available
+CN,CHN,M,PR,Production,not_available
+CN,CHN,M,PRVM,Production volume,available
+CN,CHN,M,RM,Raw material stocks,not_available
+CN,CHN,M,RS,Reference series (GDP),available
+CN,CHN,M,SHARE,Share prices,available
+CN,CHN,M,SP,Selling prices,not_available
+CN,CHN,M,ULC,Unit labour cost,not_available
+CN,CHN,M,UNEMP,Unemployment,not_available
+CN,CHN,M,VS,Volume of stocks,not_available
+CN,CHN,M,WSDW,Construction work started on dwellings,not_available
+CN,CHN,M,XR,Export order books or demand,not_available
+AU,AUS,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+AU,AUS,Q,B1GQ_Q,"Gross domestic product, volume",available
+AU,AUS,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+AU,AUS,Q,BCICP,Composite business confidence,available
+AU,AUS,Q,BU,Business situation,not_available
+AU,AUS,Q,CA,Current account balance,not_available
+AU,AUS,Q,CA_GDP,Current account balance as percentage of GDP,available
+AU,AUS,Q,CC,Nominal exchange rates,available
+AU,AUS,Q,CCICP,Composite consumer confidence,not_available
+AU,AUS,Q,CCRE,Real effective exchange rates - CPI based,not_available
+AU,AUS,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+AU,AUS,Q,CP,Consumer prices,available
+AU,AUS,Q,CURT,Rate of capacity utilisation,not_available
+AU,AUS,Q,DE,Demand evolution,not_available
+AU,AUS,Q,EM,Employment,not_available
+AU,AUS,Q,EMP,Employment,available
+AU,AUS,Q,ES,Economic situation,not_available
+AU,AUS,Q,EX,Merchandise exports,available
+AU,AUS,Q,FG,Finished goods stocks,not_available
+AU,AUS,Q,H_EARN,Hourly earnings,available
+AU,AUS,Q,IM,Merchandise imports,available
+AU,AUS,Q,IN,Consumer prices,not_available
+AU,AUS,Q,IR3TIB,Short-term interest rates,available
+AU,AUS,Q,IRLT,Long-term interest rates,available
+AU,AUS,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+AU,AUS,Q,LI,Composite leading indicator (CLI),not_available
+AU,AUS,Q,OB,Order books,not_available
+AU,AUS,Q,OD,Order intentions or demand,not_available
+AU,AUS,Q,OI,Orders inflow,not_available
+AU,AUS,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+AU,AUS,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+AU,AUS,Q,P51G_Q,"Gross fixed capital formation, volume",available
+AU,AUS,Q,P6_Q,"Exports of goods and services, volume",available
+AU,AUS,Q,P7_Q,"Imports of goods and services, volume",available
+AU,AUS,Q,PP,Producer prices,available
+AU,AUS,Q,PR,Production,not_available
+AU,AUS,Q,PRVM,Production volume,available
+AU,AUS,Q,RM,Raw material stocks,not_available
+AU,AUS,Q,RS,Reference series (GDP),not_available
+AU,AUS,Q,SHARE,Share prices,available
+AU,AUS,Q,SP,Selling prices,not_available
+AU,AUS,Q,ULC,Unit labour cost,available
+AU,AUS,Q,UNEMP,Unemployment,available
+AU,AUS,Q,VS,Volume of stocks,not_available
+AU,AUS,Q,WSDW,Construction work started on dwellings,not_available
+AU,AUS,Q,XR,Export order books or demand,not_available
+AU,AUS,M,B1GQ_D,"Gross domestic product, deflator",not_available
+AU,AUS,M,B1GQ_Q,"Gross domestic product, volume",not_available
+AU,AUS,M,B1GQ_V,"Gross domestic product, current prices",not_available
+AU,AUS,M,BCICP,Composite business confidence,not_available
+AU,AUS,M,BU,Business situation,not_available
+AU,AUS,M,CA,Current account balance,not_available
+AU,AUS,M,CA_GDP,Current account balance as percentage of GDP,not_available
+AU,AUS,M,CC,Nominal exchange rates,available
+AU,AUS,M,CCICP,Composite consumer confidence,available
+AU,AUS,M,CCRE,Real effective exchange rates - CPI based,not_available
+AU,AUS,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+AU,AUS,M,CP,Consumer prices,available
+AU,AUS,M,CURT,Rate of capacity utilisation,not_available
+AU,AUS,M,DE,Demand evolution,not_available
+AU,AUS,M,EM,Employment,not_available
+AU,AUS,M,EMP,Employment,available
+AU,AUS,M,ES,Economic situation,not_available
+AU,AUS,M,EX,Merchandise exports,available
+AU,AUS,M,FG,Finished goods stocks,not_available
+AU,AUS,M,H_EARN,Hourly earnings,not_available
+AU,AUS,M,IM,Merchandise imports,available
+AU,AUS,M,IN,Consumer prices,not_available
+AU,AUS,M,IR3TIB,Short-term interest rates,available
+AU,AUS,M,IRLT,Long-term interest rates,available
+AU,AUS,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+AU,AUS,M,LI,Composite leading indicator (CLI),available
+AU,AUS,M,OB,Order books,not_available
+AU,AUS,M,OD,Order intentions or demand,not_available
+AU,AUS,M,OI,Orders inflow,not_available
+AU,AUS,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+AU,AUS,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+AU,AUS,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+AU,AUS,M,P6_Q,"Exports of goods and services, volume",not_available
+AU,AUS,M,P7_Q,"Imports of goods and services, volume",not_available
+AU,AUS,M,PP,Producer prices,not_available
+AU,AUS,M,PR,Production,not_available
+AU,AUS,M,PRVM,Production volume,not_available
+AU,AUS,M,RM,Raw material stocks,not_available
+AU,AUS,M,RS,Reference series (GDP),available
+AU,AUS,M,SHARE,Share prices,available
+AU,AUS,M,SP,Selling prices,not_available
+AU,AUS,M,ULC,Unit labour cost,not_available
+AU,AUS,M,UNEMP,Unemployment,available
+AU,AUS,M,VS,Volume of stocks,not_available
+AU,AUS,M,WSDW,Construction work started on dwellings,not_available
+AU,AUS,M,XR,Export order books or demand,not_available
+IN,IND,Q,B1GQ_D,"Gross domestic product, deflator",not_available
+IN,IND,Q,B1GQ_Q,"Gross domestic product, volume",available
+IN,IND,Q,B1GQ_V,"Gross domestic product, current prices",not_available
+IN,IND,Q,BCICP,Composite business confidence,available
+IN,IND,Q,BU,Business situation,not_available
+IN,IND,Q,CA,Current account balance,not_available
+IN,IND,Q,CA_GDP,Current account balance as percentage of GDP,available
+IN,IND,Q,CC,Nominal exchange rates,available
+IN,IND,Q,CCICP,Composite consumer confidence,available
+IN,IND,Q,CCRE,Real effective exchange rates - CPI based,not_available
+IN,IND,Q,CCULC,Real effective exchange rates - unit labour costs based,not_available
+IN,IND,Q,CP,Consumer prices,available
+IN,IND,Q,CURT,Rate of capacity utilisation,not_available
+IN,IND,Q,DE,Demand evolution,not_available
+IN,IND,Q,EM,Employment,not_available
+IN,IND,Q,EMP,Employment,not_available
+IN,IND,Q,ES,Economic situation,not_available
+IN,IND,Q,EX,Merchandise exports,available
+IN,IND,Q,FG,Finished goods stocks,not_available
+IN,IND,Q,H_EARN,Hourly earnings,not_available
+IN,IND,Q,IM,Merchandise imports,available
+IN,IND,Q,IN,Consumer prices,not_available
+IN,IND,Q,IR3TIB,Short-term interest rates,available
+IN,IND,Q,IRLT,Long-term interest rates,available
+IN,IND,Q,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+IN,IND,Q,LI,Composite leading indicator (CLI),not_available
+IN,IND,Q,OB,Order books,not_available
+IN,IND,Q,OD,Order intentions or demand,not_available
+IN,IND,Q,OI,Orders inflow,not_available
+IN,IND,Q,P3_S13_Q,"Final consumption expenditure of general government, volume",available
+IN,IND,Q,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",available
+IN,IND,Q,P51G_Q,"Gross fixed capital formation, volume",available
+IN,IND,Q,P6_Q,"Exports of goods and services, volume",available
+IN,IND,Q,P7_Q,"Imports of goods and services, volume",available
+IN,IND,Q,PP,Producer prices,not_available
+IN,IND,Q,PR,Production,not_available
+IN,IND,Q,PRVM,Production volume,available
+IN,IND,Q,RM,Raw material stocks,not_available
+IN,IND,Q,RS,Reference series (GDP),not_available
+IN,IND,Q,SHARE,Share prices,available
+IN,IND,Q,SP,Selling prices,not_available
+IN,IND,Q,ULC,Unit labour cost,not_available
+IN,IND,Q,UNEMP,Unemployment,not_available
+IN,IND,Q,VS,Volume of stocks,not_available
+IN,IND,Q,WSDW,Construction work started on dwellings,not_available
+IN,IND,Q,XR,Export order books or demand,not_available
+IN,IND,M,B1GQ_D,"Gross domestic product, deflator",not_available
+IN,IND,M,B1GQ_Q,"Gross domestic product, volume",not_available
+IN,IND,M,B1GQ_V,"Gross domestic product, current prices",not_available
+IN,IND,M,BCICP,Composite business confidence,not_available
+IN,IND,M,BU,Business situation,not_available
+IN,IND,M,CA,Current account balance,not_available
+IN,IND,M,CA_GDP,Current account balance as percentage of GDP,not_available
+IN,IND,M,CC,Nominal exchange rates,available
+IN,IND,M,CCICP,Composite consumer confidence,not_available
+IN,IND,M,CCRE,Real effective exchange rates - CPI based,not_available
+IN,IND,M,CCULC,Real effective exchange rates - unit labour costs based,not_available
+IN,IND,M,CP,Consumer prices,available
+IN,IND,M,CURT,Rate of capacity utilisation,not_available
+IN,IND,M,DE,Demand evolution,not_available
+IN,IND,M,EM,Employment,not_available
+IN,IND,M,EMP,Employment,not_available
+IN,IND,M,ES,Economic situation,not_available
+IN,IND,M,EX,Merchandise exports,available
+IN,IND,M,FG,Finished goods stocks,not_available
+IN,IND,M,H_EARN,Hourly earnings,not_available
+IN,IND,M,IM,Merchandise imports,available
+IN,IND,M,IN,Consumer prices,not_available
+IN,IND,M,IR3TIB,Short-term interest rates,available
+IN,IND,M,IRLT,Long-term interest rates,available
+IN,IND,M,IRSTCI,"Immediate interest rates, call money, interbank rate",available
+IN,IND,M,LI,Composite leading indicator (CLI),available
+IN,IND,M,OB,Order books,not_available
+IN,IND,M,OD,Order intentions or demand,not_available
+IN,IND,M,OI,Orders inflow,not_available
+IN,IND,M,P3_S13_Q,"Final consumption expenditure of general government, volume",not_available
+IN,IND,M,P3_S1M_Q,"Final consumption expenditure of households and non profit institutions serving households, volume",not_available
+IN,IND,M,P51G_Q,"Gross fixed capital formation, volume",not_available
+IN,IND,M,P6_Q,"Exports of goods and services, volume",not_available
+IN,IND,M,P7_Q,"Imports of goods and services, volume",not_available
+IN,IND,M,PP,Producer prices,not_available
+IN,IND,M,PR,Production,not_available
+IN,IND,M,PRVM,Production volume,available
+IN,IND,M,RM,Raw material stocks,not_available
+IN,IND,M,RS,Reference series (GDP),available
+IN,IND,M,SHARE,Share prices,available
+IN,IND,M,SP,Selling prices,not_available
+IN,IND,M,ULC,Unit labour cost,not_available
+IN,IND,M,UNEMP,Unemployment,not_available
+IN,IND,M,VS,Volume of stocks,not_available
+IN,IND,M,WSDW,Construction work started on dwellings,not_available
+IN,IND,M,XR,Export order books or demand,not_available

@@ -72,6 +72,8 @@ class AnnualDataRequest:
             return cls()
         if isinstance(value, cls):
             return value
+        if not isinstance(value, Mapping):
+            raise TypeError("AnnualDataRequest value must be a mapping or request.")
         return cls(**dict(value))
 
     def to_config(self) -> dict[str, Any]:
@@ -98,10 +100,14 @@ class QuarterlyDataRequest:
     stale_policy: str = "warn"
     use_source_cache: bool = False
     refresh_source_cache: bool = False
+    oecd_indicators: str | tuple[str, ...] = "all"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "groups", _normalise_groups(self.groups))
         object.__setattr__(self, "indicators", _normalise_indicators(self.indicators))
+        object.__setattr__(
+            self, "oecd_indicators", _normalise_indicators(self.oecd_indicators)
+        )
         start = pd.Period(self.start, freq="Q")
         end = pd.Period(self.end, freq="Q") if self.end is not None else None
         if end is not None and end < start:
@@ -113,9 +119,12 @@ class QuarterlyDataRequest:
             raise ValueError("stale_policy must be 'ignore', 'warn', or 'raise'.")
         object.__setattr__(self, "stale_policy", policy)
         if isinstance(self.indicators, tuple):
-            # Pipeline selection contains IMF raw concepts; BIS/OECD are source toggles.
             INDICATOR_REGISTRY.select(
                 frequency="Q", concepts=self.indicators, source="IMF"
+            )
+        if isinstance(self.oecd_indicators, tuple):
+            INDICATOR_REGISTRY.select(
+                frequency="Q", concepts=self.oecd_indicators, source="OECD"
             )
         for group in self.groups:
             resolve_areas(group)
@@ -128,12 +137,15 @@ class QuarterlyDataRequest:
             return cls()
         if isinstance(value, cls):
             return value
+        if not isinstance(value, Mapping):
+            raise TypeError("QuarterlyDataRequest value must be a mapping or request.")
         return cls(**dict(value))
 
     def to_config(self) -> dict[str, Any]:
         return {
             "groups": list(self.groups),
             "indicators": self.indicators,
+            "oecd_indicators": self.oecd_indicators,
             "start": str(self.start),
             "end": self.end,
             "use_source_cache": self.use_source_cache,
@@ -237,9 +249,11 @@ class SourceStatus:
                         else panel.iloc[0:0]
                     )
                 )
-                available_pairs += sum(
-                    concept in country_rows and country_rows[concept].notna().any()
-                    for concept in requested_concepts
+                available_pairs += int(
+                    sum(
+                        concept in country_rows and country_rows[concept].notna().any()
+                        for concept in requested_concepts
+                    )
                 )
             coverage_ratio = available_pairs / (
                 len(requested_concepts) * len(requested_countries)

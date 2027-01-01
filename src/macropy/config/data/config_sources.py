@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from macropy.config.data.config_source_metadata import EconomicSourceConfig
 from macropy.config.data.fetchers.bis.config_bis import BIS_SOURCE_CONFIG
 from macropy.config.data.fetchers.imf.config_imf_annual import IMF_SOURCE_CONFIG
 from macropy.config.data.fetchers.imf.config_imf_quarterly import (
     IMF_QUARTERLY_SOURCE_CONFIG,
 )
-from macropy.config.data.fetchers.oecd.config_oecd import OECD_SOURCE_CONFIG
-from macropy.config.data.config_source_metadata import EconomicSourceConfig
+from macropy.config.data.fetchers.oecd.config_oecd_annual import (
+    OECD_ANNUAL_SOURCE_CONFIG,
+)
+from macropy.config.data.fetchers.oecd.config_oecd_common import (
+    OECD_QUARTERLY_SOURCE_CONFIG,
+)
 
 PROVIDER_SOURCE_NAMES: dict[tuple[str, str], str] = {
     ("imf", "A"): "IMF",
@@ -23,9 +28,18 @@ ECONOMIC_SOURCE_REGISTRY: dict[tuple[str, str], EconomicSourceConfig] = {
     ("IMF", "A"): IMF_SOURCE_CONFIG,
     ("IMF_QUARTERLY", "Q"): IMF_QUARTERLY_SOURCE_CONFIG,
     ("BIS", "A"): BIS_SOURCE_CONFIG,
-    ("BIS", "Q"): BIS_SOURCE_CONFIG,
-    ("OECD", "A"): OECD_SOURCE_CONFIG,
-    ("OECD", "Q"): OECD_SOURCE_CONFIG,
+    # Keep the quarterly source slot for orchestrator status reporting, but
+    # publish no BIS concepts while the provider is paused.
+    ("BIS", "Q"): EconomicSourceConfig(
+        source_name="BIS",
+        dataset_id=BIS_SOURCE_CONFIG.dataset_id,
+        base_url=BIS_SOURCE_CONFIG.base_url,
+        native_frequency="mixed",
+        supported_frequencies=("Q",),
+        frequency_concepts={"Q": ()},
+    ),
+    ("OECD", "A"): OECD_ANNUAL_SOURCE_CONFIG,
+    ("OECD", "Q"): OECD_QUARTERLY_SOURCE_CONFIG,
 }
 
 

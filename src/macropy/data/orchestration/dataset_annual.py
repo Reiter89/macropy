@@ -54,15 +54,15 @@ Example
 from __future__ import annotations
 
 from logging import getLogger as setup_logger
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Union, cast
 
 import pandas as pd
 
+from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.config.data.fetchers.imf.config_imf_annual import (
     IMF_ALL_INDICATORS,
     IMF_DEFAULT_INDICATORS,
 )
-from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.data.core.builder import PanelBuilder
 from macropy.data.core.panel import PanelStore
 from macropy.data.fetchers.imf.fetcher_imf_annual import ImfAnnualFetcher
@@ -232,7 +232,8 @@ class AnnualDataset:
     @property
     def projection_cutoff(self) -> int:
         """Last year classified as a historical actual (years beyond this are projections)."""
-        return self._store.projection_cutoff
+        cutoff = self._store.projection_cutoff
+        return cutoff.year if isinstance(cutoff, pd.Period) else cutoff
 
     @property
     def actuals(self) -> pd.DataFrame:
@@ -294,7 +295,7 @@ class AnnualDataset:
 
         print("AnnualDataset")
         for _, row in summary.iterrows():
-            self._print_summary_record(row.to_dict())
+            self._print_summary_record(cast(Mapping[str, Any], row.to_dict()))
         return None
 
     @classmethod
@@ -304,7 +305,7 @@ class AnnualDataset:
     @classmethod
     def _panel_summary_record(cls, name: str, panel: pd.DataFrame) -> Dict[str, Any]:
         indicators = cls._indicator_columns(panel)
-        countries = cls._countries(panel)
+        countries = cls._extract_countries(panel)
         years = cls._years(panel)
         return {
             "source": name,
@@ -320,7 +321,7 @@ class AnnualDataset:
         }
 
     @staticmethod
-    def _print_summary_record(record: Dict[str, Any]) -> None:
+    def _print_summary_record(record: Mapping[str, Any]) -> None:
         year_start = record["year_start"] if record["year_start"] is not None else "?"
         year_end = record["year_end"] if record["year_end"] is not None else "?"
         print(
@@ -340,14 +341,14 @@ class AnnualDataset:
         ]
 
     @staticmethod
-    def _countries(panel: pd.DataFrame) -> List[str]:
+    def _extract_countries(panel: pd.DataFrame) -> List[str]:
         if isinstance(panel.index, pd.MultiIndex) and "REF_AREA" in panel.index.names:
-            values = panel.index.get_level_values("REF_AREA")
+            country_values = pd.Series(panel.index.get_level_values("REF_AREA"))
         elif "REF_AREA" in panel.columns:
-            values = panel["REF_AREA"]
+            country_values = panel["REF_AREA"]
         else:
             return []
-        return sorted(str(v) for v in pd.Series(values).dropna().unique())
+        return sorted(str(v) for v in country_values.dropna().unique())
 
     @staticmethod
     def _years(panel: pd.DataFrame) -> List[int]:
@@ -355,13 +356,13 @@ class AnnualDataset:
             isinstance(panel.index, pd.MultiIndex)
             and "TIME_PERIOD" in panel.index.names
         ):
-            values = panel.index.get_level_values("TIME_PERIOD")
+            values = pd.Series(panel.index.get_level_values("TIME_PERIOD"))
         elif "TIME_PERIOD" in panel.columns:
             values = panel["TIME_PERIOD"]
         else:
             return []
 
-        years = pd.to_numeric(pd.Series(values), errors="coerce").dropna()
+        years = pd.to_numeric(values, errors="coerce").dropna()
         if years.empty:
             return []
         return sorted(years.astype(int).unique().tolist())

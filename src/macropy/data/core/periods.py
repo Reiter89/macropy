@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from typing import Iterable, Literal, overload
 
 import pandas as pd
 
@@ -20,13 +20,30 @@ def normalise_frequency(frequency: str | None) -> str:
     return value
 
 
+@overload
+def normalise_period(
+    value: object, frequency: Literal["A", "Y", "YE", "ANNUAL"] = "A"
+) -> int: ...
+
+
+@overload
+def normalise_period(
+    value: object,
+    frequency: Literal["Q", "QUARTERLY", "M", "MONTHLY"],
+) -> pd.Period: ...
+
+
+@overload
+def normalise_period(value: object, frequency: str) -> int | pd.Period: ...
+
+
 def normalise_period(value: object, frequency: str = "A") -> int | pd.Period:
     """Normalize one SDMX period without losing subannual information."""
     frequency = normalise_frequency(frequency)
     if frequency == "A":
         if isinstance(value, pd.Period):
             return int(value.year)
-        numeric = pd.to_numeric(value, errors="coerce")
+        numeric = pd.to_numeric(str(value), errors="coerce")
         if pd.isna(numeric) or float(numeric) % 1:
             raise ValueError(f"Invalid annual period: {value!r}")
         return int(numeric)

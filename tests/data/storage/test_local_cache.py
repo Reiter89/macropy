@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from macropy.data import LocalCache, PanelBuilder
-from tests.economic.data.conftest import make_tidy_df
+from tests.economic._economic_helpers import make_tidy_df
 
 
 @pytest.fixture

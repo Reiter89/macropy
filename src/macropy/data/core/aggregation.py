@@ -42,8 +42,9 @@ def aggregate_observations(
 
     result = frame.copy()
     periods = normalise_periods(result["TIME_PERIOD"], source_frequency)
+    period_index = pd.PeriodIndex(periods)
     result["TIME_PERIOD"] = (
-        periods.asfreq("Q") if target_frequency == "Q" else periods.year
+        period_index.asfreq("Q") if target_frequency == "Q" else period_index.year
     )
     concepts = [
         c for c in result.columns if c not in {"REF_AREA", "TIME_PERIOD", "is_forecast"}

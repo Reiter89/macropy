@@ -10,6 +10,7 @@ from macropy import (
     IndicatorSpec,
     QuarterlyDataRequest,
 )
+from macropy.config.data.config_source_metadata import EconomicSourceConfig
 from macropy.config.data.config_sources import (
     aggregation_rules,
     release_lags,
@@ -17,7 +18,6 @@ from macropy.config.data.config_sources import (
     source_configs,
     validate_source_registry,
 )
-from macropy.config.data.config_source_metadata import EconomicSourceConfig
 from macropy.data import (
     AnnualFetcher,
     EconomicDataResult,
@@ -65,7 +65,7 @@ def test_registry_preserves_source_specific_gdp_concepts():
         frequency="Q", concepts=["NGDP_R"], source="IMF"
     )
     assert annual[0].dataset == "WEO"
-    assert quarterly[0].dataset == "QNEA"
+    assert quarterly[0].dataset == "IMF.STA/QNEA/+"
 
 
 def test_registry_table_contains_methodological_metadata():
@@ -187,18 +187,7 @@ def test_workflows_expose_their_source_capabilities_without_fetching():
 
     assert set(annual.source_configs) == {"IMF", "BIS", "OECD"}
     assert set(quarterly.source_configs) == {"IMF_QUARTERLY", "BIS", "OECD"}
-    assert quarterly.source_configs["BIS"].concepts_for("Q") == [
-        "CB_POLICY_RATE",
-        "CREDIT_TO_GDP",
-        "CREDIT_GAP",
-        "DEBT_SERVICE_RATIO",
-        "DSR_HOUSEHOLDS",
-        "DSR_CORPORATES",
-        "HOUSE_PRICE_REAL",
-        "HOUSE_PRICE_NOMINAL",
-        "REER",
-        "NEER",
-    ]
+    assert quarterly.source_configs["BIS"].concepts_for("Q") == []
 
 
 def test_source_registry_merges_methodology_rules():
@@ -206,8 +195,8 @@ def test_source_registry_merges_methodology_rules():
     quarterly_lags = release_lags("Q")
 
     assert quarterly_aggregation["NGDP"] == "sum"
-    assert quarterly_aggregation["CB_POLICY_RATE"] == "last"
-    assert quarterly_aggregation["REER"] == "mean"
+    assert quarterly_aggregation["CB_POLICY_RATE"] == "mean"
+    assert quarterly_aggregation["REER_IX"] == "mean"
     assert quarterly_lags["GGR"] == 2
     assert quarterly_lags["GOV_BOND_YIELD_LT"] == 0
     assert quarterly_lags["REAL_SHORT_RATE"] == 1

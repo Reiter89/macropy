@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from macropy.analysis.economic.outlook import EconomicOutlook
+from macropy.app.area_selectors import group_selectbox
 from macropy.app.storage import (
     apply_home_root,
     ensure_home_directories,
@@ -21,10 +22,10 @@ from macropy.app.streamlit_workflows import (
     render_macro_allocation,
 )
 from macropy.data.core.contracts import AnnualDataRequest, QuarterlyDataRequest
-from macropy.data.storage.series_store import ProviderIndicatorStore
-from macropy.data.storage.sqlite_cache import ProviderPanelCache
 from macropy.data.orchestration.fetcher_annual import AnnualFetcher
 from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
+from macropy.data.storage.series_store import ProviderIndicatorStore
+from macropy.data.storage.sqlite_cache import ProviderPanelCache
 
 
 def _show_fetcher(fetcher: object | None, frequency: str) -> None:
@@ -83,7 +84,9 @@ with analysis_tab:
             "quarterly monitoring."
         )
         with st.form("overview_request"):
-            overview_group = st.text_input("Country group", "G7")
+            overview_group = group_selectbox(
+                "Country group", default="G7", key="overview_country_group"
+            )
             overview_annual_start = st.text_input("Annual start year", "1980")
             overview_quarterly_start = st.text_input("Quarterly start", "2000Q1")
             update_overview = st.form_submit_button("Run macro outlook")
@@ -137,7 +140,9 @@ with analysis_tab:
         with annual_tab:
             st.subheader("Annual structural analysis")
             with st.form("annual_request"):
-                annual_group = st.text_input("Country group or codes", "G7")
+                annual_group = group_selectbox(
+                    "Country group", default="G7", key="annual_country_group"
+                )
                 annual_start = st.text_input("Start year", "1980")
                 annual_end = st.text_input("End year (blank for latest)", "")
                 update_annual = st.form_submit_button("Load and analyze annual data")
@@ -160,7 +165,9 @@ with analysis_tab:
         with quarterly_tab:
             st.subheader("Quarterly current-conditions monitor")
             with st.form("quarterly_request"):
-                quarterly_group = st.text_input("Country group or codes", "G7")
+                quarterly_group = group_selectbox(
+                    "Country group", default="G7", key="quarterly_country_group"
+                )
                 quarterly_start = st.text_input("Start quarter", "2000Q1")
                 quarterly_end = st.text_input("End quarter (blank for latest)", "")
                 update_quarterly = st.form_submit_button(

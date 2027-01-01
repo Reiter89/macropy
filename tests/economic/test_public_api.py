@@ -25,7 +25,7 @@ def test_root_all_contains_only_stable_workflows():
 def test_specialist_namespaces_are_explicit():
     assert PMGModel.__module__.endswith("supervised.pmg")
     assert VECMForecast.__module__.endswith("forecasting.vecm")
-    assert MarkovRegimeDetector.__module__.endswith("analysis.markov")
+    assert MarkovRegimeDetector.__module__.endswith(".markov")
 
 
 @pytest.mark.parametrize("name", ["ImfAnnualFetcher", "PanelReg", "PMGModel"])

@@ -3,8 +3,8 @@
 Public API
 ----------
 - ``ImfAnnualFetcher``              — IMF SDMX 3.0 fetch → wide DataFrame (with is_forecast)
-- ``OecdFetcher``         — OECD DF_FINMARK interest rates (gov bond yield, money market rate)
-                                + configured DataMapper real-yield supplement
+- ``OecdAnnualFetcher``       — OECD annual rates + DataMapper real-yield supplement
+- ``OecdQuarterlyFetcher``   — OECD quarterly indicators
 - ``BisFetcher``              — BIS datasource fetcher that merges configured BIS concepts
 - ``AnnualFetcher``           — Unified IMF + BIS + OECD orchestrator for the
                                 full annual macro panel
@@ -46,16 +46,18 @@ from macropy.data.core.quality import (
 from macropy.data.fetchers.bis.fetcher_bis import BisFetcher
 from macropy.data.fetchers.imf.fetcher_imf_annual import ImfAnnualFetcher
 from macropy.data.fetchers.imf.fetcher_imf_quarterly import ImfQuarterlyFetcher
-from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
-from macropy.data.storage.cache import LocalCache
+from macropy.data.fetchers.oecd.fetcher_oecd_annual import OecdAnnualFetcher
+from macropy.data.fetchers.oecd.fetcher_oecd_quarterly import OecdQuarterlyFetcher
 from macropy.data.orchestration.dataset_annual import AnnualDataset
 from macropy.data.orchestration.fetcher_annual import AnnualFetcher
 from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
+from macropy.data.storage.cache import LocalCache
 
 __all__ = [
     "ImfAnnualFetcher",
     "ImfQuarterlyFetcher",
-    "OecdFetcher",
+    "OecdAnnualFetcher",
+    "OecdQuarterlyFetcher",
     "AnnualFetcher",
     "QuarterlyFetcher",
     "country_indicator_catalog",

@@ -5,7 +5,7 @@ import pytest
 
 from macropy.analysis import RegimeDetector, SummaryReport
 from macropy.data import PanelBuilder
-from tests.economic.data.conftest import make_tidy_df
+from tests.economic._economic_helpers import make_tidy_df
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def growth_panel():
     """Panel with a controlled NGDP_RPCH series for regime testing."""
     rows = []
     # US: positive growth throughout
-    for yr, g in zip(range(2010, 2016), [2.5, 2.0, 1.5, 3.0, 2.8, 2.1]):
+    for yr, g in zip(range(2010, 2016), [2.5, 2.0, 1.5, 3.0, 2.8, 2.1], strict=False):
         rows.append(
             {
                 "REF_AREA": "US",
@@ -36,7 +36,7 @@ def growth_panel():
             }
         )
     # DE: recession in 2012â€“2013, then recovery
-    for yr, g in zip(range(2010, 2016), [1.5, 1.0, -0.5, -1.0, 1.8, 2.0]):
+    for yr, g in zip(range(2010, 2016), [1.5, 1.0, -0.5, -1.0, 1.8, 2.0], strict=False):
         rows.append(
             {
                 "REF_AREA": "DE",

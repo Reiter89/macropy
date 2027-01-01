@@ -112,6 +112,9 @@ def _time_period_params(
 
 
 class _BisHttpMixin:
+    _retry: int
+    _timeout: int
+
     """Single ``_get_with_retry`` for all BIS fetcher classes.
 
     Concrete classes must set ``self._timeout`` and ``self._retry`` in
@@ -226,15 +229,13 @@ class BisFetcher(BaseFetcher):
                 )
                 continue
 
-            kwargs = dict(
+            df = fetcher.fetch(
                 concepts=[concept],
                 ref_areas=ref_areas,
                 start_period=start_period,
                 end_period=end_period,
+                frequency=frequency,
             )
-            if frequency is not None:
-                kwargs["frequency"] = frequency
-            df = fetcher.fetch(**kwargs)
             if not df.empty:
                 frames.append(df)
 
@@ -813,19 +814,19 @@ def _aggregate_monthly_to_quarterly(
                 year, month = int(period[:4]), int(period[5:7])
             except (ValueError, IndexError):
                 continue
-            quarter = (month - 1) // 3 + 1
-            grouped.setdefault(area, {}).setdefault(f"{year}Q{quarter}", []).append(
-                (month, value)
-            )
+            quarter_number = (month - 1) // 3 + 1
+            grouped.setdefault(area, {}).setdefault(
+                f"{year}Q{quarter_number}", []
+            ).append((month, value))
     collapsed: Dict[str, Dict[str, float]] = {}
     for area, quarters in grouped.items():
-        for quarter, values in quarters.items():
+        for quarter_code, monthly_values in quarters.items():
             value = (
-                max(values)[1]
+                max(monthly_values)[1]
                 if method == "last"
-                else sum(v for _, v in values) / len(values)
+                else sum(v for _, v in monthly_values) / len(monthly_values)
             )
-            collapsed.setdefault(area, {})[quarter] = value
+            collapsed.setdefault(area, {})[quarter_code] = value
     return _period_dict_to_frame(collapsed, concept_out, "Q", rounding)
 
 

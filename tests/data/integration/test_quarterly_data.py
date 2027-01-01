@@ -9,6 +9,11 @@ from macropy.analysis.economic.cycle_dating import CycleDating
 from macropy.analysis.economic.economic_clock import EconomicClock
 from macropy.analysis.economic.frequency import infer_panel_frequency, period_distance
 from macropy.analysis.economic.regime import RegimeDetector
+from macropy.analysis.modelling.forecasting.bvar import BVARForecast
+from macropy.analysis.modelling.forecasting.periods import future_periods
+from macropy.analysis.modelling.supervised.walk_forward_cv import WalkForwardCV
+from macropy.analysis.transformation.quarterly import QuarterlyDerivedIndicators
+from macropy.config.data.config_group_helpers import resolve_areas
 from macropy.data import PanelBuilder, PanelStore
 from macropy.data.core.aggregation import aggregate_observations
 from macropy.data.core.availability import (
@@ -16,19 +21,14 @@ from macropy.data.core.availability import (
     availability_report,
 )
 from macropy.data.core.base_fetcher import BaseFetcher
+from macropy.data.core.freshness import quarterly_freshness_report
+from macropy.data.core.periods import normalise_period, normalise_periods
 from macropy.data.fetchers.bis.fetcher_bis import (
     _aggregate_monthly_to_quarterly,
     _period_dict_to_frame,
 )
 from macropy.data.fetchers.imf.fetcher_imf_quarterly import ImfQuarterlyFetcher
-from macropy.data.fetchers.oecd.fetcher_oecd import OecdFetcher
-from macropy.data.core.freshness import quarterly_freshness_report
-from macropy.data.core.periods import normalise_period, normalise_periods
-from macropy.config.data.config_group_helpers import resolve_areas
-from macropy.analysis.modelling.forecasting.bvar import BVARForecast
-from macropy.analysis.modelling.forecasting.periods import future_periods
-from macropy.analysis.modelling.supervised.walk_forward_cv import WalkForwardCV
-from macropy.analysis.transformation.quarterly import QuarterlyDerivedIndicators
+from macropy.data.fetchers.oecd.fetcher_oecd_quarterly import OecdQuarterlyFetcher
 
 
 class QuarterlyTestFetcher(BaseFetcher):
@@ -122,7 +122,7 @@ def test_registry_aggregation_rules_apply_without_manual_overrides():
     )
     annual = aggregate_observations(frame, "A", source_frequency="Q")
     assert annual.loc[0, "NGDP"] == 10.0
-    assert annual.loc[0, "CB_POLICY_RATE"] == 4.0
+    assert annual.loc[0, "CB_POLICY_RATE"] == 2.5
 
 
 def test_imf_parser_reads_quarter_observations():
@@ -352,6 +352,8 @@ def test_oecd_fetcher_preserves_native_quarters(monkeypatch):
 
     class Response:
         status_code = 200
+        url = "https://example.invalid/oecd"
+        headers = {}
 
         @staticmethod
         def json():
@@ -366,7 +368,7 @@ def test_oecd_fetcher_preserves_native_quarters(monkeypatch):
         return Response()
 
     monkeypatch.setattr(requests, "get", fake_get)
-    result = OecdFetcher().fetch(
+    result = OecdQuarterlyFetcher().fetch(
         ["GOV_BOND_YIELD_LT"],
         ["US"],
         start_period="2025Q4",
@@ -407,6 +409,8 @@ def test_oecd_open_quarterly_query_uses_last_observations(monkeypatch):
 
     class Response:
         status_code = 200
+        url = "https://example.invalid/oecd"
+        headers = {}
 
         @staticmethod
         def json():
@@ -419,7 +423,7 @@ def test_oecd_open_quarterly_query_uses_last_observations(monkeypatch):
         return Response()
 
     monkeypatch.setattr(requests, "get", fake_get)
-    OecdFetcher().fetch(
+    OecdQuarterlyFetcher().fetch(
         ["GOV_BOND_YIELD_LT"], ["US"], start_period="2025Q4", frequency="Q"
     )
     assert "lastNObservations" in calls[0]["params"]
@@ -427,7 +431,7 @@ def test_oecd_open_quarterly_query_uses_last_observations(monkeypatch):
 
 
 def test_quarterly_oecd_config_excludes_annual_real_yield():
-    from macropy.config.data.fetchers.oecd.config_oecd import (
+    from macropy.config.data.fetchers.oecd.config_oecd_common import (
         OECD_QUARTERLY_OUT_CONCEPTS,
     )
 
@@ -444,12 +448,7 @@ def test_quarterly_source_configs_include_financial_cycle_extensions():
         "CONSUMER_CONFIDENCE",
         "SHARE_PRICE_INDEX",
     }.issubset(sources["OECD"].concepts_for("Q"))
-    assert {
-        "DSR_HOUSEHOLDS",
-        "DSR_CORPORATES",
-        "HOUSE_PRICE_NOMINAL",
-        "NEER",
-    }.issubset(sources["BIS"].concepts_for("Q"))
+    assert sources["BIS"].concepts_for("Q") == []
 
 
 def test_equity_signals_use_quarter_end_returns_and_rolling_risk():
@@ -470,8 +469,8 @@ def test_equity_signals_use_quarter_end_returns_and_rolling_risk():
 
 
 def test_model_readiness_reports_complete_quarters():
-    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
     from macropy.data.core.panel import PanelStore
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
     index = pd.MultiIndex.from_product(
         [["US", "DE"], pd.period_range("2025Q1", periods=4, freq="Q")],
@@ -488,8 +487,8 @@ def test_model_readiness_reports_complete_quarters():
 
 
 def test_profile_readiness_uses_configured_feature_profile(monkeypatch):
-    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
     from macropy.data.core.panel import PanelStore
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
     index = pd.MultiIndex.from_product(
         [["US"], pd.period_range("2024Q1", periods=4, freq="Q")],
@@ -510,8 +509,8 @@ def test_profile_readiness_uses_configured_feature_profile(monkeypatch):
 
 
 def test_require_concepts_raises_for_missing_input():
-    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
     from macropy.data.core.panel import PanelStore
+    from macropy.data.orchestration.fetcher_quarterly import QuarterlyFetcher
 
     index = pd.MultiIndex.from_product(
         [["US"], pd.period_range("2025Q1", periods=4, freq="Q")],

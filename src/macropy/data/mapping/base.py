@@ -47,12 +47,16 @@ class ProviderMapper:
         available = [str(column) for column in frame.columns if column not in excluded]
         selected = list(concepts) if concepts is not None else available
         absent = [concept for concept in selected if concept not in available]
-        if absent:
-            raise ValueError(f"Provider frame is missing requested series: {absent}")
         if not selected:
             return pd.DataFrame(columns=OBSERVATION_COLUMNS)
 
-        data = frame[["REF_AREA", "TIME_PERIOD", *selected]].copy()
+        # Providers may omit a series column entirely when that indicator has
+        # no observations in the requested areas/period. Preserve the other
+        # series and let orchestration report the missing coverage.
+        data = frame[["REF_AREA", "TIME_PERIOD", *available]].copy()
+        for concept in absent:
+            data[concept] = pd.NA
+        data = data[["REF_AREA", "TIME_PERIOD", *selected]]
         data["REF_AREA"] = data["REF_AREA"].astype(str).str.upper()
         data["TIME_PERIOD"] = normalise_periods(data["TIME_PERIOD"], selected_frequency)
         data["is_forecast"] = (
@@ -73,7 +77,7 @@ class ProviderMapper:
         observations = observations.rename(
             columns={"REF_AREA": "ref_area", "TIME_PERIOD": "time_period"}
         )
-        return observations.loc[:, OBSERVATION_COLUMNS].reset_index(drop=True)
+        return observations.loc[:, list(OBSERVATION_COLUMNS)].reset_index(drop=True)
 
     def to_panel(self, observations: pd.DataFrame) -> pd.DataFrame:
         """Convert mapped observations to the canonical wide panel store format."""
@@ -90,7 +94,9 @@ class ProviderMapper:
         ].max()
         panel["is_forecast"] = [
             bool(forecast.get((area, period), False))
-            for area, period in zip(panel["REF_AREA"], panel["TIME_PERIOD"])
+            for area, period in zip(
+                panel["REF_AREA"], panel["TIME_PERIOD"], strict=False
+            )
         ]
         return panel
 

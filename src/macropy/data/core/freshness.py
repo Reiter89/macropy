@@ -56,7 +56,7 @@ def quarterly_freshness_report(
             if column not in {"REF_AREA", "TIME_PERIOD", "is_forecast"}
         ]
     )
-    rows = []
+    rows: list[dict[str, object]] = []
     for area, group in frame.groupby("REF_AREA", sort=True):
         for concept in selected:
             if concept not in group:
@@ -83,15 +83,18 @@ def quarterly_freshness_report(
                 continue
             periods = pd.PeriodIndex(observed["TIME_PERIOD"], freq="Q")
             first, latest = periods.min(), periods.max()
-            expected = latest.ordinal - first.ordinal + 1
-            lag = max(0, reference.ordinal - latest.ordinal)
+            first_period = pd.Period(first, freq="Q")
+            latest_period = pd.Period(latest, freq="Q")
+            reference_period_value = pd.Period(str(reference), freq="Q")
+            expected = latest_period.ordinal - first_period.ordinal + 1
+            lag = max(0, reference_period_value.ordinal - latest_period.ordinal)
             rows.append(
                 {
                     "source": source,
                     "REF_AREA": area,
                     "CONCEPT": concept,
-                    "first_period": first,
-                    "latest_period": latest,
+                    "first_period": first_period,
+                    "latest_period": latest_period,
                     "observations": len(observed),
                     "expected_observations": expected,
                     "coverage_ratio": len(observed) / expected,

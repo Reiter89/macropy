@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 SMOKE_TESTS = {
-    "tests/economic/data/test_panel_store.py::test_accepts_valid_panel",
+    "tests/data/core/test_panel_store.py::test_accepts_valid_panel",
     "tests/economic/modelling/test_optimizer.py::test_categorical_r2_and_q2_finite",
     "tests/economic/modelling/test_bvar.py::test_import",
     "tests/economic/analysis/test_comparative.py::test_accepts_valid_panel",
